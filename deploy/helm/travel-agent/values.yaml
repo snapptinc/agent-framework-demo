@@ -268,12 +268,9 @@ parlant:
   #   --from-literal=ANTHROPIC_API_KEY=... --from-literal=VOYAGE_API_KEY=... \
   #   --from-literal=INTAKE_API_TOKEN=... --from-literal=SEARCH_API_TOKEN=...
   existingSecret: ''
-  # Sessions and customers in the cluster's "parlant" database (needs postgres.enabled).
-  # The role's password is a basic-auth Secret <release>-db-parlant, made outside the
-  # chart (Tilt makes it from .env in dev):
-  #   kubectl -n travel-agent create secret generic travel-agent-db-parlant \
-  #     --type=kubernetes.io/basic-auth --from-literal=username=parlant \
-  #     --from-literal=password=$(openssl rand -hex 32)
+  # Sessions and customers in the "parlant" database of travel-agent-db (needs
+  # postgres.enabled). templates/postgres.yaml renders its Secret, <release>-db-parlant,
+  # with the password "parlant-local".
   # Don't turn this on in prod before sessions have a retention prune: they hold
   # whole guest conversations, with no expiry.
   postgres:
@@ -330,12 +327,9 @@ langgraph:
   #   --from-literal=ANTHROPIC_API_KEY=... --from-literal=INTAKE_API_TOKEN=... \
   #   --from-literal=SEARCH_API_TOKEN=... --from-literal=LANGGRAPH_API_TOKEN=...
   existingSecret: ''
-  # Checkpoints in the cluster's "langgraph" database (needs postgres.enabled). The
-  # role's password is a basic-auth Secret <release>-db-langgraph, made outside the
-  # chart (Tilt makes it from .env in dev):
-  #   kubectl -n travel-agent create secret generic travel-agent-db-langgraph \
-  #     --type=kubernetes.io/basic-auth --from-literal=username=langgraph \
-  #     --from-literal=password=$(openssl rand -hex 32)
+  # Checkpoints in the "langgraph" database of travel-agent-db (needs postgres.enabled).
+  # templates/postgres.yaml renders its Secret, <release>-db-langgraph, with the
+  # password "langgraph-local".
   # Don't turn this on in prod before checkpoints have a retention prune: they hold
   # whole guest conversations, with no expiry.
   postgres:
