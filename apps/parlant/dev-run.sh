@@ -1,6 +1,8 @@
 #!/bin/sh
 marker=/app/.restart-proc
 touch "$marker"
+pid=
+trap 'kill "$pid" 2>/dev/null; wait "$pid"; exit 0' TERM INT
 while true; do
   /app/.venv/bin/python main.py &
   pid=$!
