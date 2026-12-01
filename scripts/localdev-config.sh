@@ -121,6 +121,10 @@ cmd_update() {
     fetch_secret
     : > "${TMP}/pairs"
     for key in "${secret_keys[@]}"; do prompt_hidden "${key}"; done
+    if grep -qx '' < <(sed -n 'n;p' "${TMP}/pairs"); then
+      echo "Empty value: nothing changed. To clear a key, edit the secret in the AWS console." >&2
+      exit 1
+    fi
     merge_pairs "${TMP}/current.json"
     aws secretsmanager put-secret-value --secret-id "${SECRET_ID}" \
       --secret-string "file://${TMP}/secret.json" >/dev/null
@@ -129,7 +133,11 @@ cmd_update() {
   local value
   for key in "${param_keys[@]+"${param_keys[@]}"}"; do
     printf '%s: ' "${key}" >&2
-    IFS= read -r value
+    IFS= read -r value || true
+    if [[ -z "${value}" ]]; then
+      echo "Empty value for ${key}: nothing changed." >&2
+      exit 1
+    fi
     put_param "${key}" "${value}"
     echo "Set ${PREFIX}${key}=${value}." >&2
   done

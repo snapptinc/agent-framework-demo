@@ -76,6 +76,17 @@ else
   fail "update keeps the other keys (got: ${merged})"
 fi
 
+state="${WORK}/empty"
+printf 'keep-me\n\n\n' | run "${state}" create >/dev/null 2>&1
+printf '\n' | run "${state}" update ANTHROPIC_API_KEY >/dev/null 2>&1 && fail "update with an empty value exits non-zero"
+printf '\n' | run "${state}" update SEARCH_DAILY_LIMIT >/dev/null 2>&1 && fail "update with an empty parameter exits non-zero"
+kept="$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["ANTHROPIC_API_KEY"])' "${state}/secret.json")"
+if [[ "${kept}" == "keep-me" ]]; then
+  pass "update refuses an empty value and keeps the old one"
+else
+  fail "update refuses an empty value and keeps the old one (got: ${kept})"
+fi
+
 state="${WORK}/delete"
 printf 'x\n\n\n' | run "${state}" create >/dev/null 2>&1
 : > "${state}/argv.log"
