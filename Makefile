@@ -23,7 +23,7 @@ test-scripts:
 	bash scripts/localdev-config.test.sh
 
 env: sso
-	@mkdir -p .tilt && { [ -f .tilt/inkeep-dev.env ] || (umask 077 && scripts/inkeep-secrets.sh generate > .tilt/inkeep-dev.env); }
+	@mkdir -p .tilt && { [ -f .tilt/inkeep-dev.env ] || (umask 077 && scripts/inkeep-secrets.sh generate > .tilt/inkeep-dev.env.tmp && mv .tilt/inkeep-dev.env.tmp .tilt/inkeep-dev.env); }
 	@umask 077 && AWS_PROFILE=$(TILT_FNOX_PROFILE) mise x -- fnox export -o .env && cat .tilt/inkeep-dev.env >> .env
 	@echo "Wrote .env from fnox.toml and .tilt/inkeep-dev.env, for docker compose and npm run dev."
 
