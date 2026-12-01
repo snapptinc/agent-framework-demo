@@ -201,7 +201,7 @@ spec:
       targetPort: grpc
 ---
 # The manage DB. Doltgres isn't Postgres, so it can't share the release's Postgres. Its volume comes
-# from volumeClaimTemplates, so it outlives `helm uninstall` and `tilt down`.
+# from volumeClaimTemplates, so it outlives `helm uninstall` (not `tilt down`, which deletes the namespace).
 apiVersion: apps/v1
 kind: StatefulSet
 metadata:
