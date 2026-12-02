@@ -56,7 +56,7 @@ LangGraph needs a Secret, named in `langgraph.existingSecret`, with
 `LANGGRAPH_API_TOKEN` in its own Secret. Under Tilt both come from `fnox.toml`
 (`travel-agent-langgraph-dev` and `travel-agent-api-dev`).
 
-For Claude on Bedrock, set `langgraph.bedrock.enabled` (dev does, in `values-dev.yaml`).
+For Claude on Bedrock, set `langgraph.bedrock.enabled` and `langgraph.egressPolicy.enabled` to true in `values-dev.yaml` (both are off by default).
 The pod then holds no Anthropic key. `make bedrock-key` (or `make bedrock-role`) writes
 the pod's AWS credentials, and the API's for the knowledge base, from your SSO session;
 run it again when the session expires. The knowledge base endpoint needs

@@ -61,13 +61,14 @@ langgraph:
   postgres:
     enabled: true
   kbMode: 'off'
-  # Start a new conversation after switching provider: a checkpoint saved on one
-  # carries content blocks the other rejects.
+  # Claude on Bedrock: set both enabled flags to true, then run `make bedrock-key`
+  # (again after each SSO login). Start a new conversation after switching
+  # provider: a checkpoint saved on one carries content blocks the other rejects.
   bedrock:
-    enabled: true
+    enabled: false
     models:
       intake: us.anthropic.claude-haiku-5-5
       planning: us.anthropic.claude-sonnet-5-5
     credentialsSecret: travel-agent-langgraph-aws-dev
   egressPolicy:
-    enabled: true
+    enabled: false
