@@ -26,6 +26,23 @@
 {{- $secretEnv = $db.secretEnv -}}
 {{- $_ := set $env "LANGGRAPH_DATABASE_SSL_DISABLED" "true" -}}
 {{- end -}}
+{{- $_ := set $env "LANGGRAPH_KB_MODE" .Values.langgraph.kbMode -}}
+{{- with .Values.langgraph.bedrock -}}
+{{- if .enabled -}}
+{{- $_ := set $env "LANGGRAPH_MODEL_PROVIDER" "bedrock" -}}
+{{- $_ := set $env "LANGGRAPH_BEDROCK_REGION" .region -}}
+{{- $_ := set $env "LANGGRAPH_INTAKE_MODEL" .models.intake -}}
+{{- $_ := set $env "LANGGRAPH_PLANNING_MODEL" .models.planning -}}
+{{- /* Overrides the key from existingSecret's envFrom: the pod holds no Anthropic key. */ -}}
+{{- $_ := set $env "ANTHROPIC_API_KEY" "" -}}
+{{- end -}}
+{{- with .credentialsSecret -}}
+{{- $secretEnv = append $secretEnv (dict "name" "AWS_BEARER_TOKEN_BEDROCK" "secret" . "key" "LANGGRAPH_BEDROCK_API_KEY" "optional" true) -}}
+{{- range list "AWS_ACCESS_KEY_ID" "AWS_SECRET_ACCESS_KEY" "AWS_SESSION_TOKEN" -}}
+{{- $secretEnv = append $secretEnv (dict "name" . "secret" $.Values.langgraph.bedrock.credentialsSecret "key" . "optional" true) -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
 {{- $_ := include "travel-agent.otelEnv" (dict "root" . "env" $env "service" "travel-agent-langgraph" "runtime" "node" "anthropic" true) -}}
 {{ include "travel-agent.deployment" (merge (dict "env" $env "envFromSecret" .Values.langgraph.existingSecret "volumes" $volumes "volumeMounts" $mounts "secretEnv" $secretEnv) $ctx) }}
 ---

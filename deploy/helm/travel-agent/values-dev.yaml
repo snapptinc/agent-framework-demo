@@ -3,6 +3,10 @@
 # production hardening is off.
 api:
   securityContext: null
+  # The travel KB; scripts/bedrock-credentials.sh writes the Secret.
+  kb:
+    knowledgeBaseId: BWJBTBFEJV
+    credentialsSecret: travel-agent-api-aws-dev
   env:
     # A lower best-effort cap for dev; the hard ceiling is the Tavily plan.
     SEARCH_DAILY_LIMIT: '100'
@@ -55,4 +59,15 @@ langgraph:
   securityContext: null
   # Checkpoints in the dev cluster's "langgraph" database.
   postgres:
+    enabled: true
+  kbMode: 'off'
+  # Start a new conversation after switching provider: a checkpoint saved on one
+  # carries content blocks the other rejects.
+  bedrock:
+    enabled: true
+    models:
+      intake: us.anthropic.claude-haiku-5-5
+      planning: us.anthropic.claude-sonnet-5-5
+    credentialsSecret: travel-agent-langgraph-aws-dev
+  egressPolicy:
     enabled: true

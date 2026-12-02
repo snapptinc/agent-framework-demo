@@ -36,6 +36,17 @@
 {{- $_ := set $env "DATABASE_SSL_DISABLED" "true" -}}
 {{- $secretEnv = append $secretEnv (dict "name" "DATABASE_URL" "secret" (printf "%s-app" $cluster) "key" "uri") -}}
 {{- end -}}
+{{- with .Values.api.kb -}}
+{{- if .knowledgeBaseId -}}
+{{- $_ := set $env "KB_ID" .knowledgeBaseId -}}
+{{- $_ := set $env "KB_REGION" .region -}}
+{{- end -}}
+{{- with .credentialsSecret -}}
+{{- range list "AWS_ACCESS_KEY_ID" "AWS_SECRET_ACCESS_KEY" "AWS_SESSION_TOKEN" -}}
+{{- $secretEnv = append $secretEnv (dict "name" . "secret" $.Values.api.kb.credentialsSecret "key" . "optional" true) -}}
+{{- end -}}
+{{- end -}}
+{{- end -}}
 {{- if $secretEnv -}}
 {{- $_ := set $extra "secretEnv" $secretEnv -}}
 {{- end -}}
