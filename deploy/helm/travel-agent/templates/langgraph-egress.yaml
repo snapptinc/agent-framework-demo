@@ -1,5 +1,5 @@
-{{- if and .Values.langgraph.enabled .Values.langgraph.egressPolicy.enabled }}
-{{- /* Dev proof only: blocks the listed ranges on 443 and allows all other egress. */}}
+{{- if and .Values.langgraph.enabled .Values.langgraph.bedrock.enabled .Values.langgraph.egressPolicy.enabled }}
+{{- /* Dev proof only: blocks the listed ranges and allows all other egress. Off with Bedrock off, so the Anthropic path still works. */}}
 apiVersion: networking.k8s.io/v1
 kind: NetworkPolicy
 metadata:
@@ -20,7 +20,4 @@ spec:
             cidr: 0.0.0.0/0
             except:
               {{- toYaml .Values.langgraph.egressPolicy.blockedCidrs | nindent 14 }}
-      ports:
-        - protocol: TCP
-          port: 443
 {{- end }}

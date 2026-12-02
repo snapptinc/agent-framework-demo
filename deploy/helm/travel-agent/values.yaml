@@ -339,8 +339,9 @@ langgraph:
       intake: us.anthropic.claude-sonnet-5-5
       planning: us.anthropic.claude-sonnet-5-5
     credentialsSecret: ''
-  # Dev proof that the pod can't reach the Anthropic API: blocks egress to these
-  # ranges on 443 and allows everything else. Needs a CNI that enforces NetworkPolicy.
+  # Dev proof that the pod can't reach the Anthropic API: with bedrock.enabled, blocks
+  # egress to these ranges and allows everything else. Needs a CNI that enforces
+  # NetworkPolicy.
   egressPolicy:
     enabled: false
     blockedCidrs: ['160.79.104.0/23']
