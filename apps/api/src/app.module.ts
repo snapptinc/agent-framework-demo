@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { ConditionalModule, ConfigModule } from '@nestjs/config';
 import { chatBackend } from '@travel-agent/shared';
+import { BedrockProxyModule } from './bedrock-proxy/bedrock-proxy.module.js';
 import { ChatModule } from './chat/chat.module.js';
 import { TelemetryShutdown } from './common/telemetry.js';
 import { DatabaseModule } from './database/database.module.js';
@@ -32,6 +33,11 @@ import { TripsModule } from './trips/trips.module.js';
     ConditionalModule.registerWhen(
       LangGraphModule,
       (env) => chatBackend(env) === 'langgraph',
+    ),
+    // /api/bedrock/v1/messages, Inkeep's Anthropic base URL in Bedrock mode.
+    ConditionalModule.registerWhen(
+      BedrockProxyModule,
+      (env) => !!env.BEDROCK_PROXY_TOKEN,
     ),
     // Postgres when DATABASE_URL is set; stores fall back to memory without it.
     DatabaseModule,

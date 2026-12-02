@@ -19,6 +19,8 @@
     "db:check": "drizzle-kit check"
   },
   "dependencies": {
+    "@anthropic-ai/bedrock-sdk": "1.1.1",
+    "@anthropic-ai/sdk": "1.14.0",
     "@aws-sdk/client-bedrock-agent-runtime": "3.1170.0",
     "@fastify/otel": "^1.0.2",
     "@modelcontextprotocol/sdk": "1.32.2",

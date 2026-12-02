@@ -59,6 +59,10 @@ starting (postgres.clientImage has psql).
 {{- else -}}
 {{- $_ := set $blob "emptyDir" (dict) -}}
 {{- end -}}
+{{- /* Model calls go through the API's Bedrock proxy; the migrate container makes none. */ -}}
+{{- if .Values.bedrockProxy.enabled -}}
+{{- $_ := set $env "ANTHROPIC_BASE_URL" (printf "http://%s:%v/api/bedrock/v1" (include "travel-agent.componentName" (dict "root" . "component" "api")) .Values.api.service.port) -}}
+{{- end -}}
 {{- /* OTEL for the API container only (Inkeep turns its SDK on when the endpoint is set). */ -}}
 {{- $_ := include "travel-agent.otelEnv" (dict "root" . "env" $env "service" "travel-agent-inkeep" "runtime" "node") -}}
 {{- $apiValues := merge (dict "image" (dict "tag" ($s.api.image.tag | default $s.version))) $s.api -}}

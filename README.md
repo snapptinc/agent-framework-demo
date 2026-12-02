@@ -109,6 +109,13 @@ docker-compose    inkeep-* services: agents API (:3002), visual builder (:3001),
                   Doltgres, SpiceDB
 ```
 
+In the cluster, Inkeep runs on Claude through Amazon Bedrock by default (`INKEEP_LLM=bedrock`
+in fnox). Its `ANTHROPIC_BASE_URL` points at the API's `/api/bedrock/v1/messages`, which signs
+each call with the API pod's AWS credentials; Inkeep only holds a proxy token, and a
+NetworkPolicy keeps it off `api.anthropic.com`. Set `INKEEP_LLM = { default = "anthropic" }`
+in `fnox.local.toml` to call Anthropic directly instead. When your SSO session expires, run
+`aws sso login --profile workload-dev`, then `make aws-refresh`.
+
 On the host, outside the cluster:
 
 ```sh

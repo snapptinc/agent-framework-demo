@@ -27,6 +27,8 @@ LANGGRAPH_API_TOKEN   = { default = "local-langgraph-token" }
 # Help article search (kb_search): the Bedrock KB, read with the developer's SSO credentials.
 KB_ID     = { default = "BWJBTBFEJV" }
 KB_REGION = { default = "us-west-2" }
+# bedrock: Inkeep calls Claude on Bedrock through the API (needs AWS SSO); anthropic: directly.
+INKEEP_LLM = { default = "bedrock" }
 
 INKEEP_AGENTS_API_URL    = { default = "http://127.0.0.1:3002" }
 INKEEP_TENANT_ID         = { default = "default" }

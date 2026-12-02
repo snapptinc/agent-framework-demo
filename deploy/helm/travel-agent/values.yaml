@@ -123,6 +123,18 @@ otel:
 chat:
   backend: inkeep
 
+# Inkeep's model calls go to the API's /api/bedrock/v1/messages, which signs them for Bedrock
+# with the API pod's AWS credentials. Needs BEDROCK_PROXY_TOKEN in inkeep.existingSecret and
+# the same value as ANTHROPIC_API_KEY in inkeep.server.secret. Inkeep's pod also loses egress
+# to blockedEgressCidrs, so it can't bypass the proxy. These are Anthropic's published inbound
+# IPv4 ranges (platform.claude.com/docs/en/api/ip-addresses); the policy allows no IPv6
+# egress at all, which covers 2607:6bc0::/48.
+bedrockProxy:
+  enabled: false
+  blockedEgressCidrs:
+    - 160.79.104.0/23
+    - 153.61.224.0/22
+
 # The Inkeep agent service behind /api/chat. Chat returns 503 until apiUrl and
 # existingSecret are both set.
 inkeep:
@@ -143,6 +155,8 @@ inkeep:
   #                                        short-lived credentials for kb_search (optional). They belong
   #                                        in this API Secret only, never in inkeep.server.secret or the
   #                                        Parlant or LangGraph Secrets.
+  #   BEDROCK_PROXY_TOKEN                  x-api-key Inkeep sends to /api/bedrock/v1/messages (only when
+  #                                        bedrockProxy.enabled); the same value as Inkeep's ANTHROPIC_API_KEY
   # kubectl -n travel-agent create secret generic travel-agent-inkeep \
   #   --from-literal=INKEEP_AGENTS_RUN_API_BYPASS_SECRET=... --from-literal=INTAKE_API_TOKEN=... \
   #   --from-literal=TAVILY_API_KEY=... --from-literal=SEARCH_API_TOKEN=...
@@ -158,6 +172,7 @@ inkeep:
     enabled: false
     # Secret (made outside the chart, by the workspace Tiltfile) with
     #   ANTHROPIC_API_KEY, SEARCH_API_TOKEN, INTAKE_API_TOKEN (the same values as the API's),
+    #   (with bedrockProxy.enabled, ANTHROPIC_API_KEY holds the API's BEDROCK_PROXY_TOKEN),
     #   INKEEP_AGENTS_MANAGE_UI_USERNAME / _PASSWORD, INKEEP_AGENTS_RUN_API_BYPASS_SECRET,
     #   INKEEP_AGENTS_MANAGE_API_BYPASS_SECRET, INKEEP_AGENTS_JWT_SIGNING_SECRET,
     #   BETTER_AUTH_SECRET, INKEEP_ANON_JWT_SECRET,
