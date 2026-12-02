@@ -5,6 +5,7 @@
  * that pause the graph with `interrupt()` until the guest answers.
  *
  *   START → loadIntake ─┬→ intakeAgent → prepareWidget → awaitGuest → loadIntake
+ *                       │     ├→ intakeKb → intakeAgent
  *                       │     └→ END         └→ intakeAgent (invalid widget)
  *                       └→ planner ⇄ search
  *                             └→ END
@@ -31,6 +32,7 @@ import { ToolNode } from '@langchain/langgraph/prebuilt';
 import {
   BRIEF_CONFIRMED_MESSAGE,
   IntakeComponent,
+  KB_SEARCH_TOOL_NAME,
   WEB_SEARCH_TOOL_NAME,
   WIDGET_NOT_SHOWN_PREFIX,
   WidgetAnswerSchema,
@@ -47,6 +49,7 @@ import {
   intakePrompt,
   plannerPrompt,
 } from './prompts.js';
+import { kbSearchTool } from './tools/kbSearch.js';
 import { webSearchTool } from './tools/webSearch.js';
 import {
   PRESENT_BRIEF,
@@ -61,6 +64,15 @@ export const NOT_SHOWN =
 const ONE_AT_A_TIME = 'Not shown: only one widget can be shown at a time.';
 /** After this many "Not shown" results in a row, the intake stops trying. */
 export const MAX_INVALID_WIDGETS = 2;
+
+/** Help article searches the intake may make per guest message. */
+export const MAX_INTAKE_KB_PER_REPLY = 2;
+export const INTAKE_KB_LIMIT_RESULT =
+  'Not searched: the help article search limit for this message is reached. Answer from what you already found, or suggest the guest confirm with our team.';
+
+const KB_TOOLS = new Set([KB_SEARCH_TOOL_NAME]);
+/** The planner's tools; together they count toward MAX_SEARCHES_PER_REPLY. */
+const SEARCH_TOOLS = new Set([WEB_SEARCH_TOOL_NAME, KB_SEARCH_TOOL_NAME]);
 
 /** Model-bearing steps per run; a confirm → plan turn with three searches is about 10. */
 export const RECURSION_LIMIT = 16;
@@ -180,8 +192,10 @@ export function buildGraph({
   checkpointer,
 }: GraphDeps) {
   const webSearch = webSearchTool(searchClient);
+  const kbSearch = kbSearchTool(searchClient);
+  const kbNode = new ToolNode([kbSearch]);
   const intakeModel = models.intake.bindTools!(
-    [suggestInterests, presentBrief],
+    [suggestInterests, presentBrief, kbSearch],
     {
       // One widget per message; Anthropic's flag for it.
       tool_choice: { type: 'auto', disable_parallel_tool_use: true },
@@ -205,6 +219,28 @@ export function buildGraph({
       ...repairHistory(state.messages),
     ]);
     return { messages: [response] };
+  }
+
+  /** Runs the intake's kb_search, or answers it with the limit once it's reached. */
+  async function intakeKb(state: State, config: RunnableConfig) {
+    const used = sinceGuest(state.messages).filter(
+      (m) => ToolMessage.isInstance(m) && m.name === KB_SEARCH_TOOL_NAME,
+    ).length;
+    if (used < MAX_INTAKE_KB_PER_REPLY)
+      return kbNode.invoke(state, config) as Promise<Partial<State>>;
+    const calls = (lastAi(state.messages)?.tool_calls ?? []).filter(
+      (c) => c.id && c.name === KB_SEARCH_TOOL_NAME,
+    );
+    return {
+      messages: calls.map(
+        (c) =>
+          new ToolMessage({
+            tool_call_id: c.id!,
+            name: c.name,
+            content: INTAKE_KB_LIMIT_RESULT,
+          }),
+      ),
+    };
   }
 
   async function prepareWidget(state: State, config: RunnableConfig) {
@@ -269,10 +305,10 @@ export function buildGraph({
 
   async function planner(state: State) {
     const searches = sinceGuest(state.messages).filter(
-      (m) => ToolMessage.isInstance(m) && m.name === WEB_SEARCH_TOOL_NAME,
+      (m) => ToolMessage.isInstance(m) && SEARCH_TOOLS.has(m.name ?? ''),
     ).length;
     const model = models.planner.bindTools!(
-      [webSearch],
+      [webSearch, kbSearch],
       (searches >= MAX_SEARCHES_PER_REPLY
         ? { tool_choice: 'none', ...CACHE }
         : CACHE) as never,
@@ -295,7 +331,8 @@ export function buildGraph({
     .addNode('prepareWidget', prepareWidget)
     .addNode('awaitGuest', awaitGuest)
     .addNode('planner', planner)
-    .addNode('search', new ToolNode([webSearch]))
+    .addNode('intakeKb', intakeKb)
+    .addNode('search', new ToolNode([webSearch, kbSearch]))
     .addEdge(START, 'loadIntake')
     .addConditionalEdges(
       'loadIntake',
@@ -304,9 +341,15 @@ export function buildGraph({
     )
     .addConditionalEdges(
       'intakeAgent',
-      (s) => (wantsTool(s, WIDGET_TOOLS) ? 'prepareWidget' : END),
-      ['prepareWidget', END],
+      (s) =>
+        wantsTool(s, WIDGET_TOOLS)
+          ? 'prepareWidget'
+          : wantsTool(s, KB_TOOLS)
+            ? 'intakeKb'
+            : END,
+      ['prepareWidget', 'intakeKb', END],
     )
+    .addEdge('intakeKb', 'intakeAgent')
     .addConditionalEdges(
       'prepareWidget',
       (s) => (pendingWidgetCall(s.messages) ? 'awaitGuest' : 'intakeAgent'),
@@ -315,7 +358,7 @@ export function buildGraph({
     .addEdge('awaitGuest', 'loadIntake')
     .addConditionalEdges(
       'planner',
-      (s) => (wantsTool(s, new Set([WEB_SEARCH_TOOL_NAME])) ? 'search' : END),
+      (s) => (wantsTool(s, SEARCH_TOOLS) ? 'search' : END),
       ['search', END],
     )
     .addEdge('search', 'planner')

@@ -7,11 +7,17 @@ import {
 } from '@nestjs/platform-fastify';
 import { Test } from '@nestjs/testing';
 import {
+  KB_SEARCH_TOOL_DESCRIPTION,
+  KbSearchResponseSchema,
   WEB_SEARCH_TOOL_DESCRIPTION,
   WebSearchResponseSchema,
 } from '@travel-agent/shared';
 import { AppModule } from '../src/app.module.js';
 import { configureApp } from '../src/app.setup.js';
+import {
+  KB_RETRIEVER,
+  type KbRetriever,
+} from '../src/knowledge/knowledge.retriever.js';
 import {
   SEARCH_PROVIDER,
   type SearchProvider,
@@ -33,6 +39,28 @@ describe('MCP /api/mcp (e2e)', () => {
     ),
   };
 
+  const retriever = {
+    enabled: true,
+    retrieve: vi.fn<KbRetriever['retrieve']>(() =>
+      Promise.resolve([
+        {
+          sourceId: 'A24',
+          title: 'Cancelling a booking',
+          score: 0.64,
+          text: 'Fees apply.',
+          visibility: 'public',
+        },
+        {
+          sourceId: 'A32',
+          title: 'Internal notes',
+          score: 0.6,
+          text: 'Internal.',
+          visibility: 'internal',
+        },
+      ]),
+    ),
+  };
+
   beforeAll(async () => {
     // Set before compiling, so ConfigService sees it whatever the local .env holds.
     process.env.SEARCH_API_TOKEN = TOKEN;
@@ -41,6 +69,8 @@ describe('MCP /api/mcp (e2e)', () => {
     const moduleRef = await Test.createTestingModule({ imports: [AppModule] })
       .overrideProvider(SEARCH_PROVIDER)
       .useValue(provider)
+      .overrideProvider(KB_RETRIEVER)
+      .useValue(retriever)
       .compile();
     app = moduleRef.createNestApplication<NestFastifyApplication>(
       new FastifyAdapter(),
@@ -70,12 +100,68 @@ describe('MCP /api/mcp (e2e)', () => {
     return client;
   }
 
-  it('lists web_search with the shared description', async () => {
+  it('lists web_search and kb_search with the shared descriptions', async () => {
     const client = await connect(TOKEN);
     const { tools } = await client.listTools();
-    expect(tools.map((t) => t.name)).toEqual(['web_search']);
+    expect(tools.map((t) => t.name)).toEqual(['web_search', 'kb_search']);
     expect(tools[0].description).toBe(WEB_SEARCH_TOOL_DESCRIPTION);
     expect(tools[0].inputSchema.properties).toHaveProperty('query');
+    expect(tools[1].description).toBe(KB_SEARCH_TOOL_DESCRIPTION);
+    await client.close();
+  });
+
+  it('gives kb_search no way to set a filter', async () => {
+    const client = await connect(TOKEN);
+    const { tools } = await client.listTools();
+    const kb = tools.find((t) => t.name === 'kb_search')!;
+    expect(Object.keys(kb.inputSchema.properties ?? {}).sort()).toEqual([
+      'maxResults',
+      'query',
+    ]);
+    await client.close();
+  });
+
+  it('returns public passages from kb_search', async () => {
+    const client = await connect(TOKEN);
+    const result = await client.callTool({
+      name: 'kb_search',
+      arguments: { query: 'What is the cancellation policy?' },
+    });
+    expect(result.isError).toBeFalsy();
+    const [content] = result.content as { type: string; text: string }[];
+    const response = KbSearchResponseSchema.parse(JSON.parse(content.text));
+    expect(response.passages.map((p) => p.sourceId)).toEqual(['A24']);
+    expect(content.text).not.toContain('A32');
+    expect(content.text).not.toContain('visibility');
+    expect(retriever.retrieve).toHaveBeenCalledWith(
+      { query: 'What is the cancellation policy?', maxResults: 3 },
+      expect.any(AbortSignal),
+    );
+    await client.close();
+  });
+
+  it('returns isError with the fallback when the KB fails', async () => {
+    retriever.retrieve.mockRejectedValueOnce(new Error('boom'));
+    const client = await connect(TOKEN);
+    const result = await client.callTool({
+      name: 'kb_search',
+      arguments: { query: 'Refund rules' },
+    });
+    expect(result.isError).toBe(true);
+    const [content] = result.content as { type: string; text: string }[];
+    expect(content.text).toBe(
+      "Our help articles are unavailable right now. Don't guess our policies: tell the guest you can't check right now and suggest they confirm with our team.",
+    );
+    await client.close();
+  });
+
+  it('returns isError for an invalid kb_search query', async () => {
+    const client = await connect(TOKEN);
+    const result = await client.callTool({
+      name: 'kb_search',
+      arguments: { query: 'x' },
+    });
+    expect(result.isError).toBe(true);
     await client.close();
   });
 

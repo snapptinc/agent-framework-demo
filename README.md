@@ -36,6 +36,9 @@ Add other workspace apps to the same session with `APPS="fraud-platform ..."`.
 
 - **Switch backends** while it runs: `make switch BACKEND=parlant`. Tilt reloads and
   removes the old backend's workloads; its data stays.
+- **Refresh AWS credentials** for help article search (`kb_search`) when your SSO session
+  ends: `aws sso login --profile workload-dev`, then `make aws-refresh`. Until then
+  `kb_search` answers with its fallback and the API logs `kb error type=credentials`.
 - **Stop** with Ctrl-C. **Start this app's data over** with `make wipe` (Tilt stopped).
 - **Don't run `make down`** unless you mean it: it deletes the whole k3d cluster, every
   workspace app's data included. `tilt down` deletes the whole namespace.
@@ -80,6 +83,9 @@ wiring as plain defaults. Personal overrides go in the gitignored `fnox.local.to
 make env        # once, and after config changes
 npm run dev     # shared (tsc --watch), api on :3000, web on :5173
 ```
+
+`kb_search` reads the Bedrock KB with your SSO credentials: start with
+`AWS_PROFILE=workload-dev npm run dev`. Without them it answers with its fallback.
 
 Vite proxies `/api` to the API, so the browser only ever talks to one origin. Host ports
 don't clash with the cluster's. Other tasks run across every workspace through Turbo:

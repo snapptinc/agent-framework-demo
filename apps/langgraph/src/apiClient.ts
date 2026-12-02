@@ -1,9 +1,11 @@
 import {
   IntakeContextSchema,
   IntakeHeader,
+  KbSearchResponseSchema,
   SEARCH_CLIENT_HEADER,
   WebSearchResponseSchema,
   type IntakeContext,
+  type KbSearchResponse,
   type TripBriefProps,
   type WebSearchResponse,
 } from '@travel-agent/shared';
@@ -59,7 +61,12 @@ export interface SearchArgs {
   recencyDays?: number;
 }
 
-/** Web search through the Nest API, which holds the provider key. */
+export interface KbArgs {
+  query: string;
+  maxResults: number;
+}
+
+/** Web search and help article search through the Nest API, which holds the keys. */
 export class SearchClient {
   constructor(
     private readonly baseUrl: string,
@@ -68,18 +75,28 @@ export class SearchClient {
   ) {}
 
   async search(args: SearchArgs): Promise<WebSearchResponse> {
+    const res = await this.post('/api/search/web', args);
+    if (!res.ok) throw new Error(`Search failed (${res.status})`);
+    return WebSearchResponseSchema.parse(await res.json());
+  }
+
+  async kb(args: KbArgs): Promise<KbSearchResponse> {
+    const res = await this.post('/api/search/kb', args);
+    if (!res.ok) throw new Error(`Help article search failed (${res.status})`);
+    return KbSearchResponseSchema.parse(await res.json());
+  }
+
+  private post(path: string, body: unknown): Promise<Response> {
     if (!this.token) throw new Error('SEARCH_API_TOKEN is not set');
-    const res = await this.fetchFn(new URL('/api/search/web', this.baseUrl), {
+    return this.fetchFn(new URL(path, this.baseUrl), {
       method: 'POST',
       headers: {
         'content-type': 'application/json',
         authorization: `Bearer ${this.token}`,
         [SEARCH_CLIENT_HEADER]: 'langgraph',
       },
-      body: JSON.stringify(args),
+      body: JSON.stringify(body),
       signal: AbortSignal.timeout(SEARCH_TIMEOUT_MS),
     });
-    if (!res.ok) throw new Error(`Search failed (${res.status})`);
-    return WebSearchResponseSchema.parse(await res.json());
   }
 }

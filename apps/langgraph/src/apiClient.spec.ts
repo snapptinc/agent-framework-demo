@@ -74,3 +74,52 @@ describe('SearchClient', () => {
     });
   });
 });
+
+describe('SearchClient.kb', () => {
+  const kbResponse = {
+    query: 'cancellation fee',
+    retrievedAt: '2026-12-02T00:00:00Z',
+    passages: [
+      { sourceId: 'A24', title: 'Cancelling', score: 0.6, text: 'Fees.' },
+    ],
+  };
+
+  it('posts the query to /api/search/kb with the token and client header', async () => {
+    const fetchFn = vi.fn(async () => Response.json(kbResponse));
+    const client = new SearchClient(
+      'http://api:3000',
+      'search-token',
+      fetchFn as unknown as typeof fetch,
+    );
+    const res = await client.kb({ query: 'cancellation fee', maxResults: 3 });
+    expect(res.passages[0].sourceId).toBe('A24');
+    const [url, init] = fetchFn.mock.calls[0] as unknown as [URL, RequestInit];
+    expect(String(url)).toBe('http://api:3000/api/search/kb');
+    expect(init.method).toBe('POST');
+    expect(init.headers).toMatchObject({
+      authorization: 'Bearer search-token',
+      'x-search-client': 'langgraph',
+    });
+    expect(JSON.parse(init.body as string)).toEqual({
+      query: 'cancellation fee',
+      maxResults: 3,
+    });
+  });
+
+  it('rejects on a non-2xx response or a missing token', async () => {
+    const failing = vi.fn(async () => new Response('no', { status: 503 }));
+    await expect(
+      new SearchClient(
+        'http://api:3000',
+        'search-token',
+        failing as unknown as typeof fetch,
+      ).kb({ query: 'refunds', maxResults: 3 }),
+    ).rejects.toThrow(/503/);
+    await expect(
+      new SearchClient('http://api:3000', '', failing as unknown as typeof fetch).kb({
+        query: 'refunds',
+        maxResults: 3,
+      }),
+    ).rejects.toThrow(/SEARCH_API_TOKEN/);
+  });
+});

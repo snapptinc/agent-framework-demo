@@ -24,6 +24,10 @@ INTAKE_API_TOKEN      = { default = "local-intake-token" }
 SEARCH_API_TOKEN      = { default = "local-search-token" }
 LANGGRAPH_API_TOKEN   = { default = "local-langgraph-token" }
 
+# Help article search (kb_search): the Bedrock KB, read with the developer's SSO credentials.
+KB_ID     = { default = "BWJBTBFEJV" }
+KB_REGION = { default = "us-west-2" }
+
 INKEEP_AGENTS_API_URL    = { default = "http://127.0.0.1:3002" }
 INKEEP_TENANT_ID         = { default = "default" }
 INKEEP_PROJECT_ID        = { default = "travel-agent" }

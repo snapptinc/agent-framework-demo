@@ -1,5 +1,6 @@
 import { Logger, Module } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { KnowledgeModule } from '../knowledge/knowledge.module.js';
 import { SearchMcpController } from './search.mcp.controller.js';
 import { SearchMetrics } from './search.metrics.js';
 import { SearchController } from './search.controller.js';
@@ -41,6 +42,7 @@ export function searchProvider(config: ConfigService): SearchProvider {
 }
 
 @Module({
+  imports: [KnowledgeModule],
   controllers: [SearchController, SearchMcpController],
   providers: [
     {

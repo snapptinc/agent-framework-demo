@@ -85,6 +85,17 @@ async def setup(
         evaluation_func=in_phase(confirmed=False),
     )
 
+    # Intake answers policy questions from the help articles (never the web), then
+    # carries on. An observation, so the tool is only offered when the guest asks.
+    await agent.create_observation(
+        id="answer-policy-question",
+        condition="The guest asks about our agency's own policies: booking or cancellation "
+        "fees, payment schedules, refunds, baggage, flight disruptions, travel insurance, or "
+        "hotel and car rental terms",
+        tools=[tools.kb_search],
+        dependencies=[intake],
+    )
+
     interests_line = await agent.create_canned_response(
         # The picker asks its own question, so this line must not repeat it.
         template="Splendid. Choose as many as you like.",
@@ -131,8 +142,8 @@ async def setup(
         canned_responses=[handoff_line],
         # A rule can only raise a turn's effort, so this is a no-op if it isn't higher.
         trigger_effort=planning_effort,
-        # Planning only: intake never searches.
-        tools=[tools.web_search],
+        # Web search is planning only; intake gets kb_search through its observation.
+        tools=[tools.web_search, tools.kb_search],
     )
 
     return agent

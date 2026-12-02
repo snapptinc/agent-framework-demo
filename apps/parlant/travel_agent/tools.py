@@ -38,6 +38,11 @@ SEARCH_UNAVAILABLE = (
     "what to verify."
 )
 
+KB_UNAVAILABLE = (
+    "Our help articles are unavailable right now. Don't guess our policies: tell the guest "
+    "you can't check right now and suggest they confirm with our team."
+)
+
 
 @p.tool
 async def get_guest_brief(context: p.ToolContext) -> p.ToolResult:
@@ -160,3 +165,22 @@ async def web_search(
             }
         },
     )
+
+
+# The docstring's first paragraph mirrors KB_SEARCH_TOOL_DESCRIPTION in
+# packages/shared/src/knowledge.ts, so every backend's model sees the same description.
+@p.tool
+async def kb_search(context: p.ToolContext, query: str, max_results: int = 3) -> p.ToolResult:
+    """Search SnapAway's own help articles for our policies: booking and cancellation fees, payment schedules, refunds, baggage, flight disruptions, travel insurance, hotel and car rental terms. Returns passages with a title and an article id (like A13). Use it only for questions about how our agency works, never for destination facts. Cite the article title and id you relied on. If no passage answers the question, say you couldn't find it and suggest the guest confirm with our team.
+
+    Args:
+        query: The guest's question about our agency's own policies, in plain words, e.g. "fee for cancelling a booking 7 days before departure".
+        max_results: 1 to 5 passages. Defaults to 3.
+    """
+    # Never raises: any failure returns the fallback, so the turn carries on.
+    try:
+        response = await search_client().kb(query, max(1, min(5, max_results)))
+    except Exception as err:  # noqa: BLE001 -- the tool must never fail the turn
+        logger.warning("kb_search failed: %s", type(err).__name__)
+        return p.ToolResult(data=KB_UNAVAILABLE)
+    return p.ToolResult(data=response.model_dump(exclude_none=True))

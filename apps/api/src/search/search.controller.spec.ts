@@ -5,14 +5,39 @@ import {
 } from '@nestjs/platform-fastify';
 import { ConfigModule } from '@nestjs/config';
 import { Test } from '@nestjs/testing';
-import { WebSearchResponseSchema } from '@travel-agent/shared';
+import {
+  KbSearchResponseSchema,
+  WebSearchResponseSchema,
+} from '@travel-agent/shared';
 import { configureApp } from '../app.setup.js';
+import {
+  KB_RETRIEVER,
+  type KbRetriever,
+} from '../knowledge/knowledge.retriever.js';
 import { SearchModule } from './search.module.js';
 import { SEARCH_PROVIDER, type SearchProvider } from './search.provider.js';
 
 const TOKEN = 'search-token';
 
-async function app(env: Record<string, string>, provider: SearchProvider) {
+const kbStub: KbRetriever = {
+  enabled: true,
+  retrieve: () =>
+    Promise.resolve([
+      {
+        sourceId: 'A24',
+        title: 'Cancelling a booking',
+        score: 0.6,
+        text: 'Fees apply.',
+        visibility: 'public',
+      },
+    ]),
+};
+
+async function app(
+  env: Record<string, string>,
+  provider: SearchProvider,
+  retriever: KbRetriever = kbStub,
+) {
   const moduleRef = await Test.createTestingModule({
     imports: [
       // Never read the developer's .env: a real key must not reach these tests.
@@ -27,6 +52,8 @@ async function app(env: Record<string, string>, provider: SearchProvider) {
   })
     .overrideProvider(SEARCH_PROVIDER)
     .useValue(provider)
+    .overrideProvider(KB_RETRIEVER)
+    .useValue(retriever)
     .compile();
   const a = moduleRef.createNestApplication<NestFastifyApplication>(
     new FastifyAdapter(),
@@ -131,5 +158,82 @@ describe('POST /api/search/web', () => {
     expect(
       (await post({ query: 'Lisbon' }, `Bearer ${TOKEN}`)).statusCode,
     ).toBe(503);
+  });
+});
+
+describe('POST /api/search/kb', () => {
+  let a: NestFastifyApplication | undefined;
+  let log: ReturnType<typeof vi.fn<(message: unknown) => void>>;
+  beforeEach(() => {
+    log = vi.fn<(message: unknown) => void>();
+    vi.spyOn(Logger.prototype, 'log').mockImplementation(log);
+    vi.spyOn(Logger.prototype, 'warn').mockImplementation(() => undefined);
+  });
+  afterEach(async () => {
+    await a?.close();
+    a = undefined;
+    vi.restoreAllMocks();
+  });
+
+  const post = (payload: object, headers: Record<string, string> = {}) =>
+    a!.inject({ method: 'POST', url: '/api/search/kb', headers, payload });
+  const auth = { authorization: `Bearer ${TOKEN}` };
+
+  it('returns passages and tags the call with x-search-client', async () => {
+    a = await app({ SEARCH_API_TOKEN: TOKEN }, stub);
+    const res = await post(
+      { query: 'What is the cancellation policy?' },
+      { ...auth, 'x-search-client': 'langgraph' },
+    );
+    expect(res.statusCode).toBe(200);
+    const body = KbSearchResponseSchema.parse(res.json());
+    expect(body.passages.map((p) => p.sourceId)).toEqual(['A24']);
+    expect(res.json().passages[0]).not.toHaveProperty('visibility');
+    expect(log).toHaveBeenCalledWith(
+      expect.stringMatching(/^kb ok client=langgraph /),
+    );
+  });
+
+  it('labels a call without x-search-client as unknown', async () => {
+    a = await app({ SEARCH_API_TOKEN: TOKEN }, stub);
+    await post({ query: 'Refund rules' }, auth);
+    expect(log).toHaveBeenCalledWith(
+      expect.stringMatching(/^kb ok client=unknown /),
+    );
+  });
+
+  it('rejects a missing token with 401 and a short query with 400', async () => {
+    a = await app({ SEARCH_API_TOKEN: TOKEN }, stub);
+    expect((await post({ query: 'Refund rules' })).statusCode).toBe(401);
+    expect((await post({ query: 'x' }, auth)).statusCode).toBe(400);
+  });
+
+  it('ignores a filter in the body', async () => {
+    const retrieve = vi.fn<KbRetriever['retrieve']>((req, signal) =>
+      kbStub.retrieve(req, signal),
+    );
+    a = await app({ SEARCH_API_TOKEN: TOKEN }, stub, {
+      enabled: true,
+      retrieve,
+    });
+    await post(
+      {
+        query: 'Refund rules',
+        filter: { equals: { key: 'visibility', value: 'internal' } },
+      },
+      auth,
+    );
+    expect(retrieve).toHaveBeenCalledWith(
+      { query: 'Refund rules', maxResults: 3 },
+      expect.any(AbortSignal),
+    );
+  });
+
+  it('returns 503 when help article search is off', async () => {
+    a = await app({ SEARCH_API_TOKEN: TOKEN }, stub, {
+      enabled: false,
+      retrieve: () => Promise.reject(new Error('off')),
+    });
+    expect((await post({ query: 'Refund rules' }, auth)).statusCode).toBe(503);
   });
 });

@@ -3,7 +3,7 @@ TILT_FNOX_PROFILE ?= workload-dev
 export TILT_FNOX_PROFILE
 CONFIG := AWS_PROFILE=$(TILT_FNOX_PROFILE) scripts/localdev-config.sh
 
-.PHONY: sso config-create config-update config-show config-delete test-scripts env switch wipe
+.PHONY: sso config-create config-update config-show config-delete test-scripts env switch wipe aws-refresh
 
 sso:
 	@aws sts get-caller-identity --profile $(TILT_FNOX_PROFILE) >/dev/null 2>&1 || { \
@@ -41,6 +41,11 @@ switch:
 	@case "$(BACKEND)" in inkeep|parlant|langgraph) ;; *) echo "Usage: make switch BACKEND=inkeep|parlant|langgraph"; exit 1;; esac
 	@mkdir -p .tilt && echo $(BACKEND) > .tilt/chat-backend
 	@echo "Chat backend: $(BACKEND). A running Tilt picks it up on its own."
+
+# After `aws sso login`: Tilt mints new AWS credentials for the API pod (kb_search) and rolls it.
+aws-refresh: sso
+	@mkdir -p .tilt && date > .tilt/aws-refresh
+	@echo "Asked Tilt for new AWS credentials. The API pod restarts if they changed."
 
 wipe:
 	kubectl --context k3d-$(CLUSTER_NAME) -n $(TILT_NAMESPACE) delete deployment,statefulset,service,pvc,secret,configmap \

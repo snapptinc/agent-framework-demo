@@ -3,7 +3,14 @@ import { Command, MemorySaver } from '@langchain/langgraph';
 import type { IntakeContext } from '@travel-agent/shared';
 import { FakeChatModel, callTool } from '../test/fakeModel.js';
 import type { IntakeClient, SearchClient } from './apiClient.js';
-import { buildGraph, CACHE, NOT_SHOWN, RECURSION_LIMIT } from './graph.js';
+import {
+  buildGraph,
+  CACHE,
+  INTAKE_KB_LIMIT_RESULT,
+  MAX_INTAKE_KB_PER_REPLY,
+  NOT_SHOWN,
+  RECURSION_LIMIT,
+} from './graph.js';
 import { CANCELLED_RESULT } from './history.js';
 import { INTAKE_FALLBACK_LINE } from './prompts.js';
 
@@ -32,7 +39,14 @@ function setup() {
     searchedAt: '2026-11-22T00:00:00Z',
     results: [{ title: 'A', url: 'https://example.com/a', snippet: 's' }],
   }));
-  const searchClient = { search } as unknown as SearchClient;
+  const kb = vi.fn(async ({ query }: { query: string }) => ({
+    query,
+    retrievedAt: '2026-12-02T00:00:00Z',
+    passages: [
+      { sourceId: 'A24', title: 'Cancelling', score: 0.6, text: 'Fees.' },
+    ],
+  }));
+  const searchClient = { search, kb } as unknown as SearchClient;
   const intakeModel = new FakeChatModel();
   const plannerModel = new FakeChatModel();
   const graph = buildGraph({
@@ -60,6 +74,7 @@ function setup() {
     say,
     state,
     search,
+    kb,
   };
 }
 
@@ -75,6 +90,7 @@ describe('the graph', () => {
     expect(t.intakeModel.calls[0].tools).toEqual([
       'suggest_interests',
       'present_brief',
+      'kb_search',
     ]);
   });
 
@@ -208,7 +224,7 @@ describe('the graph', () => {
     );
     await t.say('Research everything');
     expect(t.plannerModel.calls).toHaveLength(4);
-    expect(t.plannerModel.calls[3].tools).toEqual(['web_search']);
+    expect(t.plannerModel.calls[3].tools).toEqual(['web_search', 'kb_search']);
     expect(t.plannerModel.calls[3].options).toEqual({
       tool_choice: 'none',
       ...CACHE,
@@ -237,5 +253,75 @@ describe('the graph', () => {
     const next = sent[callIndex + 1] as ToolMessage;
     expect(ToolMessage.isInstance(next) && next.content).toBe(CANCELLED_RESULT);
     expect(sent.at(-1)?.content).toBe('Never mind, just plan it');
+  });
+
+  it('offers the planner kb_search, then answers from it', async () => {
+    const t = setup();
+    t.intake.briefConfirmed = 'yes';
+    t.plannerModel.push(
+      callTool('kb_search', { query: 'cancellation fee 7 days' }),
+      new AIMessage('Per Cancelling a booking (A24), the fee is...'),
+    );
+    await t.say('What fee if I cancel a week out?');
+    expect(t.kb).toHaveBeenCalledTimes(1);
+    expect(t.search).not.toHaveBeenCalled();
+    expect(t.plannerModel.calls).toHaveLength(2);
+    expect(t.plannerModel.calls[0].tools).toEqual(['web_search', 'kb_search']);
+  });
+
+  it('counts kb_search and web_search together toward the per-reply cap', async () => {
+    const t = setup();
+    t.intake.briefConfirmed = 'yes';
+    t.plannerModel.push(
+      callTool('kb_search', { query: 'one' }),
+      callTool('kb_search', { query: 'two' }),
+      callTool('web_search', { query: 'three' }),
+      new AIMessage('Done.'),
+    );
+    await t.say('Check everything');
+    expect(t.plannerModel.calls[3].options).toEqual({
+      tool_choice: 'none',
+      ...CACHE,
+    });
+  });
+
+  it('answers a policy question mid-intake from kb_search, then carries on', async () => {
+    const t = setup();
+    t.intakeModel.push(
+      callTool('kb_search', { query: 'cancellation fee' }),
+      new AIMessage(
+        'Per Cancelling a booking (A24), ... What brings you to Lisbon?',
+      ),
+    );
+    await t.say("Lisbon. What's your cancellation fee?");
+    expect(t.kb).toHaveBeenCalledTimes(1);
+    expect(t.search).not.toHaveBeenCalled();
+    expect(t.plannerModel.calls).toHaveLength(0);
+    expect(t.intakeModel.calls).toHaveLength(2);
+    const last = t.intakeModel.calls[1].messages.at(-1) as ToolMessage;
+    expect(ToolMessage.isInstance(last) && last.name).toBe('kb_search');
+  });
+
+  it('caps intake kb_search calls per guest message without calling the API', async () => {
+    const t = setup();
+    for (let i = 0; i <= MAX_INTAKE_KB_PER_REPLY; i++)
+      t.intakeModel.push(callTool('kb_search', { query: `q${i}` }));
+    t.intakeModel.push(new AIMessage('What brings you to Lisbon?'));
+    await t.say('Lisbon');
+    expect(t.kb).toHaveBeenCalledTimes(MAX_INTAKE_KB_PER_REPLY);
+    const sent = t.intakeModel.calls.at(-1)!.messages;
+    expect((sent.at(-1) as ToolMessage).content).toBe(INTAKE_KB_LIMIT_RESULT);
+  });
+
+  it('still shows a widget after an intake kb_search', async () => {
+    const t = setup();
+    t.intakeModel.push(
+      callTool('kb_search', { query: 'refunds' }),
+      callTool('present_brief', brief),
+    );
+    await t.say('A food tour of Lisbon. Refunds?');
+    const snapshot = await t.state();
+    expect(snapshot.next).toEqual(['awaitGuest']);
+    expect(t.kb).toHaveBeenCalledTimes(1);
   });
 });

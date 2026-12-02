@@ -19,6 +19,7 @@
     "db:check": "drizzle-kit check"
   },
   "dependencies": {
+    "@aws-sdk/client-bedrock-agent-runtime": "3.1170.0",
     "@fastify/otel": "^1.0.2",
     "@modelcontextprotocol/sdk": "1.32.2",
     "@nestjs/common": "^12.3.2",
@@ -42,6 +43,7 @@
     "@nestjs/cli": "^12.0.11",
     "@nestjs/schematics": "^12.0.0",
     "@nestjs/testing": "^12.3.2",
+    "@opentelemetry/sdk-trace": "3.1.1",
     "@types/node": "^26.6.6",
     "@types/pg": "~8.15.6",
     "@vitest/coverage-v8": "^4.1.2",

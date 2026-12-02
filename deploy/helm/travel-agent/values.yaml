@@ -22,6 +22,13 @@ api:
   #   SEARCH_RATE_PER_MINUTE    default 30; SEARCH_DAILY_LIMIT default 500;
   #   SEARCH_CACHE_TTL_SECONDS  default 900. Limits are best-effort, per pod, and reset on
   #                             restart: the hard cost ceiling is the Tavily plan.
+  # Help article search (kb_search), optional:
+  #   KB_ID                     Bedrock knowledge base id; kb_search returns its fallback when unset.
+  #   KB_REGION                 default us-west-2.
+  #   AWS_REGION, AWS_EC2_METADATA_DISABLED=true, AWS_CREDENTIALS_EXPIRES_AT
+  #                             set by Tilt next to the credentials; the expiry rolls the pod
+  #                             when new credentials are minted. AWS keys themselves never go
+  #                             here: they come only from the API's Secret (inkeep.existingSecret).
   env: {}
   securityContext:
     runAsNonRoot: true
@@ -132,6 +139,10 @@ inkeep:
   #                                        the same value as SEARCH_API_TOKEN in Inkeep's inkeep-secrets
   #   LANGGRAPH_API_TOKEN                  Bearer token the API sends to the LangGraph service (only when
   #                                        langgraph.enabled); the same value as in langgraph.existingSecret
+  #   AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY, AWS_SESSION_TOKEN
+  #                                        short-lived credentials for kb_search (optional). They belong
+  #                                        in this API Secret only, never in inkeep.server.secret or the
+  #                                        Parlant or LangGraph Secrets.
   # kubectl -n travel-agent create secret generic travel-agent-inkeep \
   #   --from-literal=INKEEP_AGENTS_RUN_API_BYPASS_SECRET=... --from-literal=INTAKE_API_TOKEN=... \
   #   --from-literal=TAVILY_API_KEY=... --from-literal=SEARCH_API_TOKEN=...

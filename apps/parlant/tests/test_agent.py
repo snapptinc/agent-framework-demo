@@ -8,6 +8,8 @@ import pytest
 from travel_agent import agent, tools
 from travel_agent.intake import IntakeContext, TripBrief
 from travel_agent.search_client import (
+    KbPassage,
+    KbSearchResponse,
     SearchClient,
     SearchNotConfiguredError,
     WebSearchResponse,
@@ -207,18 +209,87 @@ class FakeAgent:
         return SimpleNamespace(**kwargs)
 
 
-async def test_only_the_planning_policy_can_search():
+async def setup_fake_agent() -> FakeAgent:
     fake = FakeAgent()
 
     async def create_agent(**kwargs):
         return fake
 
     await agent.setup(SimpleNamespace(create_agent=create_agent))
+    return fake
 
-    assert fake.policies["trip-planning"]["tools"] == [tools.web_search]
+
+async def test_only_the_planning_policy_can_search_the_web():
+    fake = await setup_fake_agent()
+
+    assert fake.policies["trip-planning"]["tools"] == [tools.web_search, tools.kb_search]
     assert not fake.policies["trip-intake"].get("tools")
     for observation in fake.observations.values():
         assert tools.web_search not in observation.get("tools", [])
+
+
+async def test_intake_answers_policy_questions_with_kb_search_only():
+    fake = await setup_fake_agent()
+
+    policy_question = fake.observations["answer-policy-question"]
+    assert policy_question["tools"] == [tools.kb_search]
+    assert policy_question["dependencies"][0].id == "trip-intake"
+    for observation_id in ("offer-interest-picker", "present-trip-brief"):
+        assert tools.kb_search not in fake.observations[observation_id]["tools"]
+
+
+# ---- kb_search ----
+
+
+class FakeKb:
+    def __init__(self, error: Exception | None = None):
+        self.error = error
+        self.calls: list[tuple] = []
+
+    async def kb(self, query, max_results=3):
+        self.calls.append((query, max_results))
+        if self.error:
+            raise self.error
+        return KbSearchResponse(
+            query=query,
+            retrievedAt="2026-12-02T00:00:00.000Z",
+            passages=[
+                KbPassage(sourceId="A24", title="Cancelling a booking", score=0.6, text="Fees.")
+            ],
+        )
+
+
+async def run_kb(monkeypatch, fake, **args):
+    monkeypatch.setattr(tools, "search_client", lambda: fake)
+    fn = getattr(tools.kb_search, "function", None) or tools.kb_search
+    return await fn(RecordingContext(), **args)
+
+
+async def test_kb_search_returns_passages(monkeypatch):
+    fake = FakeKb()
+    result = await run_kb(monkeypatch, fake, query="cancellation fee", max_results=9)
+
+    assert fake.calls == [("cancellation fee", 5)]
+    assert result.data["passages"][0]["sourceId"] == "A24"
+    assert "category" not in result.data["passages"][0]
+
+
+@pytest.mark.parametrize(
+    "error",
+    [
+        httpx.HTTPStatusError(
+            "503",
+            request=httpx.Request("POST", "http://api/api/search/kb"),
+            response=httpx.Response(503),
+        ),
+        httpx.ReadTimeout("timed out"),
+        SearchNotConfiguredError("SEARCH_API_TOKEN is not set"),
+        ValueError("unexpected"),
+    ],
+)
+async def test_kb_search_falls_back_instead_of_raising(monkeypatch, error):
+    result = await run_kb(monkeypatch, FakeKb(error), query="refunds")
+    assert result.data == tools.KB_UNAVAILABLE
 
 
 def test_effort_from_env(monkeypatch):
