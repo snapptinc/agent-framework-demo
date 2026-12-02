@@ -44,9 +44,8 @@ async function run(text: string, ...turns: Turn[]) {
     },
   } as unknown as Tracer;
   const config = loadConfig({
-    LANGGRAPH_MODEL_PROVIDER: 'bedrock',
-    LANGGRAPH_INTAKE_MODEL: 'us.anthropic.claude-sonnet-5-5',
-    LANGGRAPH_PLANNING_MODEL: 'us.anthropic.claude-sonnet-5-5',
+    LANGGRAPH_BEDROCK_INTAKE_MODEL: 'us.anthropic.claude-sonnet-5-5',
+    LANGGRAPH_BEDROCK_PLANNING_MODEL: 'us.anthropic.claude-sonnet-5-5',
   });
   const search = vi.fn(async ({ query }: { query: string }) => ({
     query,

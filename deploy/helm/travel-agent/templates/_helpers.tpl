@@ -207,7 +207,7 @@ OpenTelemetry env for one service, set into the given $env dict when
 otel.enabled. Values-level `<component>.env` entries are merged later in
 travel-agent.deployment and win.
 Usage: {{- $_ := include "travel-agent.otelEnv" (dict "root" . "env" $env "service" "travel-agent-api" "runtime" "node") -}}
-Add "anthropic" true for services that call Anthropic through its SDK (langgraph, parlant).
+Add "anthropic" true for services that call Anthropic through its SDK (parlant).
 */}}
 {{- define "travel-agent.otelEnv" -}}
 {{- $o := .root.Values.otel -}}

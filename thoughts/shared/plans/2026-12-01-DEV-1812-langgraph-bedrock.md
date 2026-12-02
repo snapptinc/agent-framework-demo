@@ -840,6 +840,7 @@ No database migrations. The Bedrock path is off by default in `values.yaml`. `va
 
 ## Revision Log
 
+- 2026-12-02: LangGraph made Bedrock-only at the engineer's request: `ChatAnthropic`, `@langchain/anthropic` and `LANGGRAPH_MODEL_PROVIDER` removed, the chart always blanks `ANTHROPIC_API_KEY`, dev turns the egress block back on, and `bedrock.enabled` is gone. Model ids moved to `LANGGRAPH_BEDROCK_INTAKE_MODEL` / `LANGGRAPH_BEDROCK_PLANNING_MODEL` and `langgraph.bedrock.models` (Sonnet 5.5 for both), so the shared fnox/SSM `LANGGRAPH_*_MODEL` values (Anthropic ids) aren't read and no other developer's config changes. Fallback F no longer applies.
 - 2026-12-02: Code review round 1 (`thoughts/shared/reviews/2026-12-02-DEV-1812-…md`): fixed its 2 Majors and 5 worth-doing-now items in separate commits. Dev now defaults to Anthropic with a documented opt-in and a startup warning; the credentials script stops before writing an empty key; the egress policy renders only with Bedrock and blocks only the listed range; LangGraph's AWS refs need Bedrock on; node mode says articles are unavailable on failure; the play script fails on failed questions; the KB cost comparison is weighted as billed. Observability (Langfuse, Phoenix) waits for `feat/alloy-trace-fan-out`.
 - 2026-12-02: Phase 8 written: `docs/agent-frameworks.md` (setup, shared and cost tables, credentials, two findings subsections, the Eval log entry), `deploy/grafana/README.md`, and the research doc brought up to date.
 - 2026-12-02: Phase 7 step 10 run in all three KB modes; results added.

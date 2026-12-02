@@ -27,13 +27,7 @@ const baseIntake: IntakeContext = {
   briefConfirmed: 'no',
 };
 
-function setup({
-  intakeToolOptions,
-  kbMode = 'off',
-}: {
-  intakeToolOptions?: Record<string, unknown>;
-  kbMode?: KbMode;
-} = {}) {
+function setup({ kbMode = 'off' }: { kbMode?: KbMode } = {}) {
   const intake = { ...baseIntake };
   const drafts: unknown[] = [];
   const intakeClient = {
@@ -57,7 +51,7 @@ function setup({
   const intakeModel = new FakeChatModel();
   const plannerModel = new FakeChatModel();
   const graph = buildGraph({
-    models: { intake: intakeModel, planner: plannerModel, intakeToolOptions },
+    models: { intake: intakeModel, planner: plannerModel },
     intakeClient,
     searchClient,
     kb: { client: kbClient, mode: kbMode },
@@ -100,16 +94,6 @@ describe('the graph', () => {
       'present_brief',
     ]);
     expect(t.intakeModel.calls[0].options).toEqual(CACHE);
-  });
-
-  it("binds the intake's widget tools with the provider's options", async () => {
-    const t = setup({ intakeToolOptions: { tool_choice: { type: 'auto' } } });
-    t.intakeModel.push(new AIMessage('And what brings you to Lisbon?'));
-    await t.say('Lisbon');
-    expect(t.intakeModel.calls[0].options).toEqual({
-      tool_choice: { type: 'auto' },
-      ...CACHE,
-    });
   });
 
   it('routes a confirmed intake to the planner', async () => {

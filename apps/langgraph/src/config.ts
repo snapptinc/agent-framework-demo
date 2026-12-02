@@ -14,12 +14,19 @@ const EnvSchema = z
     SEARCH_API_TOKEN: z.string().default(''),
     /** Bearer token the Nest API sends; the stream route is 503 without it. */
     LANGGRAPH_API_TOKEN: z.string().default(''),
-    LANGGRAPH_INTAKE_MODEL: z.string().min(1).default('claude-sonnet-5-5'),
-    LANGGRAPH_PLANNING_MODEL: z.string().min(1).default('claude-sonnet-5-5'),
-    /** `bedrock` runs both models on Bedrock Converse; the model ids are then inference profile ids. */
-    LANGGRAPH_MODEL_PROVIDER: z
-      .enum(['anthropic', 'bedrock'])
-      .default('anthropic'),
+    /**
+     * Bedrock inference profile ids. Named apart from the shared fnox and SSM
+     * settings `LANGGRAPH_INTAKE_MODEL` / `LANGGRAPH_PLANNING_MODEL`, which hold
+     * Anthropic API ids that Bedrock rejects.
+     */
+    LANGGRAPH_BEDROCK_INTAKE_MODEL: z
+      .string()
+      .min(1)
+      .default('us.anthropic.claude-sonnet-5-5'),
+    LANGGRAPH_BEDROCK_PLANNING_MODEL: z
+      .string()
+      .min(1)
+      .default('us.anthropic.claude-sonnet-5-5'),
     LANGGRAPH_BEDROCK_REGION: z.string().min(1).default('us-west-2'),
     /** RAG for the planner: `tool` adds `kb_search`, `node` retrieves before each planner run. */
     LANGGRAPH_KB_MODE: z.enum(['off', 'tool', 'node']).default('off'),

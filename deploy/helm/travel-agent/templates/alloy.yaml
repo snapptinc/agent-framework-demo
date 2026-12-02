@@ -196,10 +196,10 @@ otelcol.processor.batch "out" {
 // travel_agent.llm.tokens: one definition for every backend. Each LLM call has
 // exactly one usage-bearing span, and its gen_ai.usage.input_tokens already
 // includes cache reads and writes, so the values are summed as they are:
-//   - the Anthropic SDKs' own spans (LangGraph: com.anthropic.sdk.typescript[.<platform>],
-//     Parlant: com.anthropic.sdk.python); count_tokens spans carry no gen_ai.usage.*;
+//   - the Anthropic SDKs' own spans (Parlant: com.anthropic.sdk.python; any
+//     com.anthropic.sdk.* scope matches); count_tokens spans carry no gen_ai.usage.*;
 //   - Inkeep's AI SDK spans, scope "ai", only the per-call doStream/doGenerate span;
-//   - LangGraph on Bedrock: its own usage span, scope "travel-agent.llm-usage". The
+//   - LangGraph (Bedrock): its own usage span, scope "travel-agent.llm-usage". The
 //     AWS SDK's Bedrock span is never counted: its input excludes cache reads and writes.
 // Add a condition per new source.
 otelcol.connector.signaltometrics "tokens" {

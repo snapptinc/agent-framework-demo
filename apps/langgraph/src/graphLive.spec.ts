@@ -7,18 +7,14 @@ import { buildGraph, RECURSION_LIMIT } from './graph.js';
 import { buildModels } from './models.js';
 
 /**
- * Real model calls through the real graph, with the API stubbed. Opt in with
- * `LIVE_PROVIDER=bedrock AWS_PROFILE=workload-dev npx vitest run src/graphLive.spec.ts`,
- * or `LIVE_PROVIDER=anthropic` with `ANTHROPIC_API_KEY` set.
+ * Real Bedrock calls through the real graph, with the API stubbed. Opt in with
+ * `LIVE_BEDROCK=1 AWS_PROFILE=workload-dev npx vitest run src/graphLive.spec.ts`.
  */
-const provider = process.env.LIVE_PROVIDER;
-const models =
-  provider === 'bedrock'
-    ? {
-        intake: 'us.anthropic.claude-haiku-5-5',
-        planning: 'us.anthropic.claude-sonnet-5-5',
-      }
-    : { intake: 'claude-haiku-5-5', planning: 'claude-sonnet-5-5' };
+const live = process.env.LIVE_BEDROCK === '1';
+const models = {
+  intake: 'us.anthropic.claude-haiku-5-5',
+  planning: 'us.anthropic.claude-sonnet-5-5',
+};
 
 const intake: IntakeContext = {
   address: 'Dr Lima',
@@ -47,9 +43,8 @@ function setup(record: IntakeContext) {
   const graph = buildGraph({
     models: buildModels(
       loadConfig({
-        LANGGRAPH_MODEL_PROVIDER: provider,
-        LANGGRAPH_INTAKE_MODEL: models.intake,
-        LANGGRAPH_PLANNING_MODEL: models.planning,
+        LANGGRAPH_BEDROCK_INTAKE_MODEL: models.intake,
+        LANGGRAPH_BEDROCK_PLANNING_MODEL: models.planning,
       }),
     ),
     intakeClient: {
@@ -66,7 +61,7 @@ function setup(record: IntakeContext) {
   return { graph, config, search };
 }
 
-describe.skipIf(!provider)(`live graph on ${provider}`, () => {
+describe.skipIf(!live)('live graph on Bedrock', () => {
   it('runs a Haiku intake turn and resumes a widget answer', async () => {
     const { graph, config } = setup(intake);
     await graph.invoke(

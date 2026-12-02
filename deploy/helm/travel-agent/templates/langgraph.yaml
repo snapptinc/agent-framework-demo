@@ -4,8 +4,8 @@
 {{- $env := dict
   "PORT" .Values.langgraph.containerPort
   "LANGGRAPH_DB" (printf "%s/checkpoints.db" $dataDir)
-  "LANGGRAPH_INTAKE_MODEL" .Values.langgraph.models.intake
-  "LANGGRAPH_PLANNING_MODEL" .Values.langgraph.models.planning
+  "LANGGRAPH_BEDROCK_INTAKE_MODEL" .Values.langgraph.bedrock.models.intake
+  "LANGGRAPH_BEDROCK_PLANNING_MODEL" .Values.langgraph.bedrock.models.planning
   "INTAKE_API_URL" (printf "http://%s:%v" (include "travel-agent.componentName" (dict "root" . "component" "api")) .Values.api.service.port)
 -}}
 {{- $data := dict "name" "langgraph-data" -}}
@@ -28,11 +28,7 @@
 {{- end -}}
 {{- $_ := set $env "LANGGRAPH_KB_MODE" .Values.langgraph.kbMode -}}
 {{- with .Values.langgraph.bedrock -}}
-{{- if .enabled -}}
-{{- $_ := set $env "LANGGRAPH_MODEL_PROVIDER" "bedrock" -}}
 {{- $_ := set $env "LANGGRAPH_BEDROCK_REGION" .region -}}
-{{- $_ := set $env "LANGGRAPH_INTAKE_MODEL" .models.intake -}}
-{{- $_ := set $env "LANGGRAPH_PLANNING_MODEL" .models.planning -}}
 {{- /* Overrides the key from existingSecret's envFrom: the pod holds no Anthropic key. */ -}}
 {{- $_ := set $env "ANTHROPIC_API_KEY" "" -}}
 {{- with .credentialsSecret -}}
@@ -42,8 +38,7 @@
 {{- end -}}
 {{- end -}}
 {{- end -}}
-{{- end -}}
-{{- $_ := include "travel-agent.otelEnv" (dict "root" . "env" $env "service" "travel-agent-langgraph" "runtime" "node" "anthropic" true) -}}
+{{- $_ := include "travel-agent.otelEnv" (dict "root" . "env" $env "service" "travel-agent-langgraph" "runtime" "node") -}}
 {{ include "travel-agent.deployment" (merge (dict "env" $env "envFromSecret" .Values.langgraph.existingSecret "volumes" $volumes "volumeMounts" $mounts "secretEnv" $secretEnv) $ctx) }}
 ---
 {{ include "travel-agent.service" $ctx }}

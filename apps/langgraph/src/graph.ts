@@ -115,8 +115,6 @@ export interface GraphDeps {
   models: {
     intake: BaseChatModel;
     planner: BaseChatModel;
-    /** Provider-specific options for the widget tools (see `Models`). */
-    intakeToolOptions?: Record<string, unknown>;
   };
   intakeClient: IntakeClient;
   searchClient: SearchClient;
@@ -228,7 +226,7 @@ export function buildGraph({
   const lookupNames = new Set<string>(lookups.map((t) => t.name));
   const intakeModel = models.intake.bindTools!(
     [suggestInterests, presentBrief],
-    { ...models.intakeToolOptions, ...CACHE } as never,
+    CACHE as never,
   );
 
   async function loadIntake(_: State, config: RunnableConfig) {

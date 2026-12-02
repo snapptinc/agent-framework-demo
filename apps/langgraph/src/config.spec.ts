@@ -17,24 +17,16 @@ describe('loadConfig', () => {
   });
 });
 
-describe('loadConfig (model provider)', () => {
-  it('defaults to the Anthropic API in us-west-2', () => {
-    const config = loadConfig({});
-    expect(config.LANGGRAPH_MODEL_PROVIDER).toBe('anthropic');
-    expect(config.LANGGRAPH_BEDROCK_REGION).toBe('us-west-2');
-  });
-
-  it('accepts bedrock, rejects anything else and treats empty as unset', () => {
-    expect(
-      loadConfig({ LANGGRAPH_MODEL_PROVIDER: 'bedrock' })
-        .LANGGRAPH_MODEL_PROVIDER,
-    ).toBe('bedrock');
-    expect(() => loadConfig({ LANGGRAPH_MODEL_PROVIDER: 'openai' })).toThrow(
-      /LANGGRAPH_MODEL_PROVIDER/,
+describe('loadConfig (models)', () => {
+  it('defaults to Sonnet 5.5 inference profiles on Bedrock in us-west-2', () => {
+    const config = loadConfig({ LANGGRAPH_BEDROCK_INTAKE_MODEL: '' });
+    expect(config.LANGGRAPH_BEDROCK_INTAKE_MODEL).toBe(
+      'us.anthropic.claude-sonnet-5-5',
     );
-    expect(
-      loadConfig({ LANGGRAPH_MODEL_PROVIDER: '' }).LANGGRAPH_MODEL_PROVIDER,
-    ).toBe('anthropic');
+    expect(config.LANGGRAPH_BEDROCK_PLANNING_MODEL).toBe(
+      'us.anthropic.claude-sonnet-5-5',
+    );
+    expect(config.LANGGRAPH_BEDROCK_REGION).toBe('us-west-2');
   });
 });
 
