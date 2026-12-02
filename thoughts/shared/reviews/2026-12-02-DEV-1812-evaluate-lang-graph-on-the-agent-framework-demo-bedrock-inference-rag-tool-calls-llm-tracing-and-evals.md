@@ -86,7 +86,7 @@ The reviewers filed no Critical findings.
 
 ### Should Fix (Major)
 
-### - [ ] Comment 1: Dev now defaults to Bedrock, with no warning when credentials are missing
+### - [x] Comment 1: Dev now defaults to Bedrock, with no warning when credentials are missing
 
 - **File:** `deploy/helm/travel-agent/values-dev.yaml`
 - **Line:** 67
@@ -94,7 +94,7 @@ The reviewers filed no Critical findings.
 - **Comment:**
   `values-dev.yaml` turns on `langgraph.bedrock` and the egress policy, so the chart blanks `ANTHROPIC_API_KEY` and blocks Anthropic, while the AWS Secret refs are optional and only `make bedrock-key` creates them. A teammate who runs `make up BACKEND=langgraph` without a fresh Secret, or anyone the morning after the SSO session expires, gets a Ready pod where every turn fails and nothing at startup says why. Either set both flags back to false and document the opt-in, or keep them and add a startup warning in `main.ts` when the provider is bedrock and no `AWS_BEARER_TOKEN_BEDROCK` or `AWS_ACCESS_KEY_ID` is set (reviewers RISK-5 and BACK-13 ask for the same startup line).
 
-### - [ ] Comment 2: A failed key generation overwrites a working key with an empty one
+### - [x] Comment 2: A failed key generation overwrites a working key with an empty one
 
 - **File:** `scripts/bedrock-credentials.sh`
 - **Line:** 54
@@ -104,7 +104,7 @@ The reviewers filed no Critical findings.
 
 ### Consider (Minor)
 
-### - [ ] Comment 3: The egress policy isn't tied to Bedrock, and its comments overstate what it allows
+### - [x] Comment 3: The egress policy isn't tied to Bedrock, and its comments overstate what it allows
 
 - **File:** `deploy/helm/travel-agent/templates/langgraph-egress.yaml`
 - **Line:** 1
@@ -112,7 +112,7 @@ The reviewers filed no Critical findings.
 - **Comment:**
   Setting `bedrock.enabled: false` to go back to Anthropic leaves Anthropic blocked, so that rollback fails too. The policy also allows only port 443 outside the cluster, not "everything else" as the template and `values.yaml` comments say. Gate the template on `bedrock.enabled` as well, and either drop the `ports` stanza or fix both comments.
 
-### - [ ] Comment 4: The LangGraph pod gets AWS credentials even with Bedrock off
+### - [x] Comment 4: The LangGraph pod gets AWS credentials even with Bedrock off
 
 - **File:** `deploy/helm/travel-agent/templates/langgraph.yaml`
 - **Line:** 39
@@ -120,7 +120,7 @@ The reviewers filed no Critical findings.
 - **Comment:**
   The `credentialsSecret` block sits outside `if .enabled`, so an Anthropic-path pod still mounts the AWS refs, full role credentials in `role` mode. Move it inside the `enabled` branch.
 
-### - [ ] Comment 5: In node mode, a KB outage tells the model nothing matched
+### - [x] Comment 5: In node mode, a KB outage tells the model nothing matched
 
 - **File:** `apps/langgraph/src/graph.ts`
 - **Line:** 334
@@ -128,7 +128,7 @@ The reviewers filed no Critical findings.
 - **Comment:**
   On failure `retrieve` stores `[]`, so the prompt says "No help article matched." and the guest hears the articles don't cover it. Tool mode says the articles are unavailable and offers the Concierge Desk. Store a failure marker and render the unavailable wording; update the node-failure test in `graph.spec.ts`.
 
-### - [ ] Comment 6: The play script drops failed questions and can exit 0
+### - [x] Comment 6: The play script drops failed questions and can exit 0
 
 - **File:** `scripts/play-langgraph.ts`
 - **Line:** 221
@@ -136,7 +136,7 @@ The reviewers filed no Critical findings.
 - **Comment:**
   A failed `play()` is logged and skipped, so with the API down the script prints "0 questions" and exits 0, which is the plan's automated success check. Count failures, print them in the summary and exit non-zero when any failed.
 
-### - [ ] Comment 7: The write-up calls node mode cheaper on unweighted, single-turn numbers
+### - [x] Comment 7: The write-up calls node mode cheaper on unweighted, single-turn numbers
 
 - **File:** `docs/agent-frameworks.md`
 - **Line:** Eval log, 2026-12-02 entry, "Findings"

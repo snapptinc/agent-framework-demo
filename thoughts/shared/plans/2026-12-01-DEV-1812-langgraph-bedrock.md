@@ -530,7 +530,7 @@ langgraph:
 #### 4. Egress policy
 
 **File**: `deploy/helm/travel-agent/templates/langgraph-egress.yaml` (new)
-**Changes**: The policy is dev-only and blocks only Anthropic: any pod in any namespace (DNS, API, Alloy, Postgres), and port 443 anywhere except `blockedCidrs`.
+**Changes**: The policy is dev-only and blocks only Anthropic: it allows any pod in any namespace and any address except `blockedCidrs`, and renders only with `bedrock.enabled` too, so going back to Anthropic lifts it (review finding 3).
 
 ```yaml
 {{- if and .Values.langgraph.enabled .Values.langgraph.egressPolicy.enabled }}
@@ -816,7 +816,7 @@ Per `observability-patterns` and `templates/observability-checklist.md` in the s
 
 ## Migration Notes
 
-No database migrations. The Bedrock path is off by default in `values.yaml`. `values-dev.yaml` turns it on only in Phase 7, and turning it off again is a one-line revert. The Secrets the script creates are removed by `make bedrock-delete` (`bedrock-credentials.sh delete`) or `make wipe`.
+No database migrations. The Bedrock path is off by default in `values.yaml`. `values-dev.yaml` keeps it off too (review finding 1): set `langgraph.bedrock.enabled` and `langgraph.egressPolicy.enabled` to opt in, then `make bedrock-key`. LangGraph warns at startup when Bedrock has no credentials. The Secrets the script creates are removed by `make bedrock-delete` (`bedrock-credentials.sh delete`) or `make wipe`.
 
 ### Unverified assumptions
 
@@ -840,6 +840,7 @@ No database migrations. The Bedrock path is off by default in `values.yaml`. `va
 
 ## Revision Log
 
+- 2026-12-02: Code review round 1 (`thoughts/shared/reviews/2026-12-02-DEV-1812-…md`): fixed its 2 Majors and 5 worth-doing-now items in separate commits. Dev now defaults to Anthropic with a documented opt-in and a startup warning; the credentials script stops before writing an empty key; the egress policy renders only with Bedrock and blocks only the listed range; LangGraph's AWS refs need Bedrock on; node mode says articles are unavailable on failure; the play script fails on failed questions; the KB cost comparison is weighted as billed. Observability (Langfuse, Phoenix) waits for `feat/alloy-trace-fan-out`.
 - 2026-12-02: Phase 8 written: `docs/agent-frameworks.md` (setup, shared and cost tables, credentials, two findings subsections, the Eval log entry), `deploy/grafana/README.md`, and the research doc brought up to date.
 - 2026-12-02: Phase 7 step 10 run in all three KB modes; results added.
 - 2026-12-02: Phase 7 steps 1 to 9 run on the dev cluster; results table added. Haiku now gets `thinking: disabled`.
