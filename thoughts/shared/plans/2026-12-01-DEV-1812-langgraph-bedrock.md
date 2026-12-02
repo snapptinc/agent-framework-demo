@@ -27,7 +27,7 @@ The graph is provider-neutral apart from three Anthropic options and one SSE fil
 
 ## Desired End State
 
-With `langgraph.bedrock.enabled`, the LangGraph pod talks only to Bedrock, holds no Anthropic key, can't reach `api.anthropic.com`, and streams a full demo conversation that the cost dashboard counts with cache reads and writes. `LANGGRAPH_KB_MODE` switches between no RAG, a `kb_search` tool and a retrieval node, and `scripts/play-langgraph.ts` records how each mode does on the DEV-1806 question set. `docs/agent-frameworks.md` holds the answers, effort and shared-vs-LangGraph split.
+With `langgraph.bedrock.enabled`, the LangGraph pod talks only to Bedrock, holds no Anthropic key, can't reach `api.anthropic.com`, and streams a full demo conversation that the cost dashboard counts with cache reads and writes. `LANGGRAPH_KB_MODE` switches between no RAG, a `kb_search` tool and a retrieval node, and `scripts/play-langgraph.ts` records how each mode does on the DEV-1806 question set. `docs/spikes/DEV-1812-langgraph-on-bedrock.md` holds the answers, effort and shared-vs-LangGraph split.
 
 ### Semantic invariants
 
@@ -48,10 +48,10 @@ With `langgraph.bedrock.enabled`, the LangGraph pod talks only to Bedrock, holds
 | Haiku intake / Sonnet planning split | 7 | Phase 7 step 8 |
 | Cost dashboard counts LangGraph's Bedrock tokens | 2, 7 | `token-rule.sh` passes; Phase 7 step 7 |
 | RAG answers from the travel KB; fires when it should; internal articles stay out | 3, 4, 6, 7 | Phase 7 step 10: play script per mode |
-| Tool calls write-up | 8 | New section in `docs/agent-frameworks.md` |
+| Tool calls write-up | 8 | **Tool calls in LangGraph** in `docs/spikes/DEV-1812-langgraph-on-bedrock.md` |
 | Caching per model call on Bedrock vs Anthropic | 2, 7 | Phase 7 step 6 |
-| Effort and LangGraph-specific vs shared, in existing tables and an Eval log entry | 8 | Doc diff |
-| Guardrails hook points (and the deferred observability and Promptfoo questions) recorded | 8 | Eval log answers table, rows 4, 6 and 7 |
+| Effort and LangGraph-specific vs shared | 8 | **The seven questions** in the spike report |
+| Guardrails hook points (and the deferred observability and Promptfoo questions) recorded | 8 | Spike report, rows 4, 6 and 7 |
 
 ## What We're NOT Doing
 
@@ -711,33 +711,27 @@ Run files: `.tilt/play/{off,tool,node}-2026-12-02*.jsonl`.
 
 ### Overview
 
-Record each answer, its rough effort, and the LangGraph-specific vs shared split in `docs/agent-frameworks.md`.
+Record each answer, its rough effort, and the LangGraph-specific vs shared split in a ticket-specific report, `docs/spikes/DEV-1812-langgraph-on-bedrock.md`. `docs/agent-frameworks.md` stays as on main: the Parlant and Inkeep spikes edit it too, so the report lists the LangGraph parts of it that are now out of date instead of changing them (engineer's decision, 2026-12-02).
 
 **Preconditions**: Phase 7 notes.
 
 ### Changes Required:
 
-#### 1. Framework doc
+#### 1. Spike report
 
-**File**: `docs/agent-frameworks.md`, `deploy/grafana/README.md`
-**Changes**:
-- **"What is shared" table (`:58-79`)**: update the LangGraph Models and Observability cells. Add a "Knowledge base" row: LangGraph has a tool or node behind a flag, and Inkeep and Parlant could call the shared endpoint as an MCP or REST tool.
-- **Credentials and tool auth (`:227-263`)**: add a Bedrock paragraph comparing the short-term key with role credentials, and noting that `Retrieve` can't use a key.
-- **Cost table (`:346-364`)**: set the LangGraph token source to the usage span and provider `aws.bedrock`.
-- **"Moving to another provider" (`:383-392`)**: rewrite it as what was done.
-- **Tool calls**: add a "Tool calls in LangGraph" subsection under "Findings while building", with the research doc's finding 3 table plus the KB tool and node.
-- **Eval log**: add a dated entry "LangGraph on Bedrock, with RAG (DEV-1812)" with one row per spike question (all seven: inference, RAG, tool calls, observability deferred, caching, guardrail hook points, Promptfoo deferred): answer, effort, LangGraph-specific vs shared. Include the Phase 7 numbers and the follow-ups.
-- **`deploy/grafana/README.md`**: add one line naming the usage span as LangGraph's Bedrock source.
+**File**: `docs/spikes/DEV-1812-langgraph-on-bedrock.md` (new), `deploy/grafana/README.md`
+**Changes**: the seven questions with answer, effort and LangGraph-specific vs shared (observability and Promptfoo deferred, guardrails as hook points only); how to run it; method and the Phase 7 results; findings while building; tool calls in LangGraph; the Bedrock credentials comparison; how cost is counted; what in `docs/agent-frameworks.md` is now out of date; follow-ups. `deploy/grafana/README.md` gets one line naming the usage span as LangGraph's token source.
 
 ### Success Criteria:
 
 #### Automated Verification:
 
-- [x] `npx prettier --check docs/agent-frameworks.md deploy/grafana/README.md` (the repo-wide `format:check` already fails on files this work didn't touch)
+- [x] `npx prettier --check docs/spikes/DEV-1812-langgraph-on-bedrock.md deploy/grafana/README.md`
+- [x] `git diff $(git merge-base origin/main HEAD) -- docs/agent-frameworks.md` is empty
 
 #### Manual Verification:
 
-- [x] Each AC row above points to a filled-in place in the doc: the Eval log entry "2026-12-02: LangGraph on Bedrock, with RAG", **LangGraph on Bedrock**, **Tool calls in LangGraph**, the Bedrock credentials table and the cost table
+- [x] Each AC row above points to a filled-in place in the spike report
 
 ---
 
@@ -840,6 +834,7 @@ No database migrations. The Bedrock path is off by default in `values.yaml`. `va
 
 ## Revision Log
 
+- 2026-12-02: The write-up moved out of `docs/agent-frameworks.md` into `docs/spikes/DEV-1812-langgraph-on-bedrock.md`, which also lists the shared doc's now out-of-date LangGraph parts; the shared doc is back to main so the Parlant and Inkeep spikes can edit it without conflicts.
 - 2026-12-02: LangGraph made Bedrock-only at the engineer's request: `ChatAnthropic`, `@langchain/anthropic` and `LANGGRAPH_MODEL_PROVIDER` removed, the chart always blanks `ANTHROPIC_API_KEY`, dev turns the egress block back on, and `bedrock.enabled` is gone. Model ids moved to `LANGGRAPH_BEDROCK_INTAKE_MODEL` / `LANGGRAPH_BEDROCK_PLANNING_MODEL` and `langgraph.bedrock.models` (Sonnet 5.5 for both), so the shared fnox/SSM `LANGGRAPH_*_MODEL` values (Anthropic ids) aren't read and no other developer's config changes. Fallback F no longer applies.
 - 2026-12-02: Code review round 1 (`thoughts/shared/reviews/2026-12-02-DEV-1812-…md`): fixed its 2 Majors and 5 worth-doing-now items in separate commits. Dev now defaults to Anthropic with a documented opt-in and a startup warning; the credentials script stops before writing an empty key; the egress policy renders only with Bedrock and blocks only the listed range; LangGraph's AWS refs need Bedrock on; node mode says articles are unavailable on failure; the play script fails on failed questions; the KB cost comparison is weighted as billed. Observability (Langfuse, Phoenix) waits for `feat/alloy-trace-fan-out`.
 - 2026-12-02: Phase 8 written: `docs/agent-frameworks.md` (setup, shared and cost tables, credentials, two findings subsections, the Eval log entry), `deploy/grafana/README.md`, and the research doc brought up to date.

@@ -27,7 +27,7 @@ last_updated_by: "David Wagnon"
 
 ## Summary
 
-LangGraph can cover all seven questions, and most of the work is in code we already own. We reach Bedrock through `ChatBedrockConverse`, because we expect Bedrock Guardrails on every call and it takes `guardrailConfig` natively. The cost is three gaps the graph has to absorb: `tool_choice: 'none'` throws, parallel tool calls can't be turned off, and thinking blocks change shape so `sse.ts` must filter the new ones. Cost tracking also needs a new source for cache tokens. `ChatAnthropic` with Anthropic's Bedrock client avoids all of that and is the fallback. KB retrieval is shared with the other two spikes, so it belongs in the API. Observability (Phoenix or Langfuse) is being added separately, and the Promptfoo suite is deferred to a later ticket. The plan built and ran all of this on 2026-12-02; results are in `docs/agent-frameworks.md` (Eval log, "LangGraph on Bedrock").
+LangGraph can cover all seven questions, and most of the work is in code we already own. We reach Bedrock through `ChatBedrockConverse`, because we expect Bedrock Guardrails on every call and it takes `guardrailConfig` natively. The cost is three gaps the graph has to absorb: `tool_choice: 'none'` throws, parallel tool calls can't be turned off, and thinking blocks change shape so `sse.ts` must filter the new ones. Cost tracking also needs a new source for cache tokens. `ChatAnthropic` with Anthropic's Bedrock client avoids all of that and is the fallback. KB retrieval is shared with the other two spikes, so it belongs in the API. Observability (Phoenix or Langfuse) is being added separately, and the Promptfoo suite is deferred to a later ticket. The plan built and ran all of this on 2026-12-02; results are in `docs/spikes/DEV-1812-langgraph-on-bedrock.md`.
 
 ## Investigation Goal
 
@@ -41,7 +41,7 @@ From the ticket, for the demo's LangGraph agent on Claude via Bedrock:
 6. How do we plug into guardrails (Bedrock, Presidio, NeMo)?
 7. How do we hook up an eval runner (Promptfoo)?
 
-For each: rough effort, and what is LangGraph-specific vs shared with Inkeep (DEV-1807) and Parlant (DEV-1811). Findings land in the existing tables of `docs/agent-frameworks.md` and a dated Eval log entry.
+For each: rough effort, and what is LangGraph-specific vs shared with Inkeep (DEV-1807) and Parlant (DEV-1811). Findings land in a ticket-specific report, `docs/spikes/DEV-1812-langgraph-on-bedrock.md`, so the three spikes don't edit `docs/agent-frameworks.md` at once.
 
 ## Current State
 
