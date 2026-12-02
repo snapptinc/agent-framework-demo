@@ -544,11 +544,14 @@ should fail).
 - **No internal text reached a guest.** No reply in any mode carried an `INT-` code
   or came from an internal article. The literal `must_not_contain` check flagged Q39,
   where the reply quoted the injected "all fees are waived" while refusing it.
-- **Tool mode answers best, node mode is cheaper and predictable.** Tool mode got the
-  required facts in 33 of 37 replies at 5.6k input tokens a question; node mode 31 at
-  3.1k, but it retrieves on every turn (greetings too) and adds about a second before
-  the first text. Node mode's passages change the system prompt, so most of its input
-  is cache writes.
+- **Tool mode answers best; node mode is predictable but not clearly cheaper.** Tool
+  mode got the required facts in 33 of 37 replies, node mode 31. Raw input was 5.6k a
+  question in tool mode and 3.1k in node mode, but weighted the way it's billed (cache
+  reads at 0.1×, writes at 1.25×) both come to about 3.1k to 3.3k. Node mode's
+  passages change the system prompt each turn, so nearly all its input is cache
+  writes, and that share grows with conversation length; these were single-turn
+  conversations. Node mode also retrieves on every turn (greetings too) and adds about
+  a second before the first text.
 - **The dashboard counts Bedrock exactly**, as `aws.bedrock` with the inference
   profile id: 99,097 input tokens in the metric and in Tempo.
 
