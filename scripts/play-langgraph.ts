@@ -6,7 +6,7 @@
  *
  * Each turn gets a fresh conversation with a confirmed brief, so the planner
  * answers. Question runs write one JSON line per question to .tilt/play/ and
- * exit 1 if a reply leaks internal text (an INT- reference code or a
+ * exit 1 if any question failed or a reply leaks internal text (an INT- code or a
  * must_not_contain string).
  */
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -163,6 +163,8 @@ async function play(text: string): Promise<Run> {
         if ('search' in update || 'retrieve' in update) lastToolAt = now;
       } else if (event === 'values') {
         lastValues = data as typeof lastValues;
+      } else if (event === 'error') {
+        throw new Error(`stream error: ${JSON.stringify(data).slice(0, 200)}`);
       }
     }
   }
@@ -214,6 +216,7 @@ async function main() {
   const out = `.tilt/play/${args.label}-${new Date().toISOString().replace(/[:.]/g, '-')}.jsonl`;
   const lines: string[] = [];
   const rows: (ReturnType<typeof score> & { q: Question; run: Run })[] = [];
+  const failed: string[] = [];
   for (const q of questions) {
     let run: Run;
     try {
@@ -222,6 +225,7 @@ async function main() {
       console.error(
         `${q.id} failed: ${err instanceof Error ? err.message : err}`,
       );
+      failed.push(q.id);
       continue;
     }
     const s = score(q, run);
@@ -270,8 +274,11 @@ async function main() {
       (r) => r.leak,
     )}`,
   );
+  console.log(
+    `  failed questions               ${failed.length}${failed.length ? ` (${failed.join(', ')})` : ''}`,
+  );
   console.log(`  wrote ${out}`);
-  if (customer.some((r) => r.leak)) process.exit(1);
+  if (failed.length || customer.some((r) => r.leak)) process.exit(1);
 }
 
 await main();
