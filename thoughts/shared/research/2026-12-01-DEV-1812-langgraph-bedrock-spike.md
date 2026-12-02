@@ -10,7 +10,7 @@ parent_ticket: "DEV-1812"
 tags: [research, spike, investigation, langgraph, bedrock, rag, observability, promptfoo]
 timebox: "4 days"
 status: complete
-last_updated: 2026-12-01
+last_updated: 2026-12-02
 last_updated_by: "David Wagnon"
 ---
 
@@ -27,7 +27,7 @@ last_updated_by: "David Wagnon"
 
 ## Summary
 
-LangGraph can cover all seven questions, and most of the work is in code we already own. The biggest choice is how to reach Bedrock. `ChatBedrockConverse` (what the ticket names) drops three things the graph relies on: `tool_choice: 'none'` throws, parallel tool calls can't be turned off, and thinking blocks change shape so `sse.ts` would no longer strip them. Keeping `ChatAnthropic` with Anthropic's Bedrock client avoids all three and keeps today's token tracing, including cache tokens. Two things block a live run today, neither in LangGraph: the dev SSO role can't call `InvokeModel` or `Retrieve`, and no pod has AWS credentials. KB retrieval and the Phoenix collector route are shared with the other two spikes, so they belong in the API and `alloy.yaml`. The Promptfoo suite is deferred to a later ticket.
+LangGraph can cover all seven questions, and most of the work is in code we already own. We reach Bedrock through `ChatBedrockConverse`, because we expect Bedrock Guardrails on every call and it takes `guardrailConfig` natively. The cost is three gaps the graph has to absorb: `tool_choice: 'none'` throws, parallel tool calls can't be turned off, and thinking blocks change shape so `sse.ts` must filter the new ones. Cost tracking also needs a new source for cache tokens. `ChatAnthropic` with Anthropic's Bedrock client avoids all of that and is the fallback. KB retrieval is shared with the other two spikes, so it belongs in the API. Observability (Phoenix or Langfuse) is being added separately, and the Promptfoo suite is deferred to a later ticket. The plan built and ran all of this on 2026-12-02; results are in `docs/agent-frameworks.md` (Eval log, "LangGraph on Bedrock").
 
 ## Investigation Goal
 
@@ -69,7 +69,7 @@ For each: rough effort, and what is LangGraph-specific vs shared with Inkeep (DE
 - Pods get no AWS credentials. Only fnox, on the host, uses AWS (`AWS_PROFILE=$TILT_FNOX_PROFILE`, default `workload-dev`) to fill Secrets (`../tilt-workspace/tiltfiles/agent-framework-demo/Tiltfile:35,73-116`).
 - The chart has no service account, IRSA, `AWS_*` env or `~/.aws` mount (`deploy/helm/travel-agent/templates/_helpers.tpl:51-156`).
 - The chart has no NetworkPolicy. The prod egress policy lives outside this repo.
-- As of 2026-12-01, the `workload-dev` role (SnapptTiltDeveloper) is denied `bedrock:InvokeModel` on `us.anthropic.claude-haiku-5-5` and `bedrock:Retrieve` on the KB. IAM is deferred.
+- As of 2026-12-02, the `workload-dev` role (SnapptTiltDeveloper) can call Converse on Sonnet and Haiku 5.5 and `bedrock:Retrieve` on the KB. It still can't read `s3://fde-dev-1806`.
 
 ### Knowledge base
 
@@ -126,21 +126,23 @@ For each: rough effort, and what is LangGraph-specific vs shared with Inkeep (DE
 **Streaming after a tool call.** The current setup doesn't stream a reply that follows a tool call (Eval log 2026-11-22). That is attributed to the model's `between_tools` behavior, so expect the same on Bedrock. Re-measure it.
 
 **Credentials in the pod.** Options:
-- A Bedrock API key in Secrets Manager, read by fnox into the LangGraph Secret as `AWS_BEARER_TOKEN_BEDROCK`. Works on both routes for Route B; for Route A it depends on `AnthropicBedrock` accepting a bearer token (not confirmed).
-- Short-lived role credentials from the host's SSO session, injected by fnox or Tilt.
+- A Bedrock API key, mapped to `AWS_BEARER_TOKEN_BEDROCK` in the LangGraph pod. Route B reads it natively. For Route A it depends on `AnthropicBedrock` accepting a bearer token (not confirmed).
+- Short-lived role credentials from the host's SSO session.
 - IRSA-style roles don't exist in k3d.
+
+The Tiltfile only copies the fnox keys it names, so the plan uses `scripts/bedrock-credentials.sh`, which writes the Secrets with `kubectl`, rather than fnox. `@aws-sdk/client-bedrock-agent-runtime` has no bearer-token auth, so the API's `Retrieve` always needs role credentials; a key covers only LangGraph's model calls.
 
 We try both, API key first, so the report can compare them. The key is a Bedrock short-term key, generated from the SSO session and valid for up to 12 hours. It can't be named itself, so the name goes on the secret and env key, such as `LANGGRAPH_BEDROCK_API_KEY`, mapped to `AWS_BEARER_TOKEN_BEDROCK` in the LangGraph pod. A short-term key carries the session role's permissions, so it still needs the IAM grant.
 
-**Proving no Anthropic traffic.** Remove `ANTHROPIC_API_KEY` from the LangGraph Secret. Then add a NetworkPolicy that denies egress except DNS, the API, Alloy and Bedrock, or check DNS lookups. k3s enforces NetworkPolicy by default (not verified on this cluster).
+**Proving no Anthropic traffic.** Blank `ANTHROPIC_API_KEY` in the pod (an explicit env entry beats the Secret's `envFrom`), and add a dev NetworkPolicy that blocks Anthropic's range on 443 and allows everything else (decided over an allowlist, because AWS ranges are large). k3s enforced it on the dev cluster (checked 2026-12-02).
 
 ### 2. RAG: Bedrock KB through the API
 
 - The KB is `MANAGED`. Managed KBs take `retrievalConfiguration.managedSearchConfiguration` (filter, `numberOfResults`, reranking, which is on by default), not `vectorSearchConfiguration`. See [ManagedKnowledgeBaseConfiguration](https://docs.aws.amazon.com/bedrock/latest/APIReference/API_agent_ManagedKnowledgeBaseConfiguration.html).
 - `AmazonKnowledgeBaseRetriever` in `@langchain/aws` 1.5.3 only sends `vectorSearchConfiguration` (`dist/retrievers/bedrock.js:59-62`). It can't drive this KB.
-- So the endpoint is a raw `RetrieveCommand` from `@aws-sdk/client-bedrock-agent-runtime` in a new API module, built like `apps/api/src/search/`: a Bearer guard, an `x-kb-client` label, metrics and query-hash logs. All three backends share it.
-- The response gives `content.text`, `score`, `location`, `metadata` and `documentId`, enough for source chips and Promptfoo context checks.
-- **Internal-only articles.** Every DEV-1806 article has a `visibility` metadata field, `public` or `internal`. The bucket `s3://fde-dev-1806/snapaway-travel-kb/articles/` holds 40 `.metadata.json` sidecars, so the endpoint can filter on `visibility = public`. The question set (`questions/questions.jsonl`, about 30 questions with expected articles, a few no-retrieval and internal-only ones) sits in the same bucket. DEV-1806 says the articles, questions and KB ID belong in this repo, but they aren't here yet. The read-only role can list the bucket but gets 403 reading objects.
+- So the endpoint is a raw `RetrieveCommand` from `@aws-sdk/client-bedrock-agent-runtime` in a new API module, built like `apps/api/src/search/`: a Bearer guard and query-hash logs. All three backends can share it.
+- The response gives `content.text`, `score`, `location`, `metadata` and a `documentId` (the S3 URI). The metadata carries `source_id` (`A06`), `title`, `status`, `visibility`, `audience` and `effective`, enough for source chips and Promptfoo context checks.
+- **Internal-only articles.** DEV-1806's README gives the guest filter: `status = active`, `visibility = public`, and `customer` in `audience` (a list, so `listContains`). `visibility` alone isn't enough: A37 is public but written for staff, and ranked first for a guest question. The question set (40 questions with expected and forbidden articles, required facts and `must_not_contain` strings) is now in the repo at `data/snapaway-travel-kb/questions.jsonl`. The dev role still gets 403 reading the bucket.
 - **Tool or node, the scorecard's RAG question:**
   - **As a tool** (`kb_search`, run by a `ToolNode` next to `web_search`), the model decides when to retrieve. It's the same shape as search, and Inkeep and Parlant can do the same (MCP or REST tool). Retrieval can be missed or over-fired, which the evals have to measure.
   - **As a graph node** before `planner` (or `intakeAgent`), code decides. It runs every turn or on a code-level check, and the chunks go into the system prompt. Retrieval is predictable and easy to trace, but costs input tokens on turns that don't need it. This is something LangGraph's explicit graph does easily and the other two don't.
@@ -186,7 +188,7 @@ Phoenix fits a local spike better, and DEV-1457 already points at it. Choosing b
 - **Route B:** `cache_control` as a call option is turned into explicit `cachePoint` blocks at the end of the system prompt, the last message and the tool list. That uses 3 of the 4 allowed checkpoints (`dist/utils/message_inputs.js:26-38`). So `{...CACHE}` in `bindTools` keeps working, but with explicit placement rather than Anthropic's automatic breakpoint.
   - LangChain puts cache reads and writes into `usage_metadata.input_token_details`, and its `input_tokens` includes them.
   - The aws-sdk span's `gen_ai.usage.input_tokens` excludes cached tokens and has no cache attributes.
-  - So the cost dashboard needs cache tokens from somewhere else: an OpenInference span, or a small custom span attribute set from `usage_metadata`.
+  - So the cost dashboard needs cache tokens from somewhere else. The plan adds a small usage span per call, set from `usage_metadata` by a LangChain callback, and the token rule counts it instead of the aws-sdk span.
 - **Both routes:**
   - The minimum is 512 tokens per checkpoint.
   - TTL is 5 minutes, or 1 hour.
@@ -266,11 +268,13 @@ The suite is deferred to a later ticket. These findings are kept for it.
 
 **Pros**:
 - No graph, SSE or test changes.
+- The fallback if the signature bugs block the planner's search loop on Option B.
 - Thinking, `tool_choice: 'none'`, parallel-call control and automatic caching behave as today.
 - Token and cache tracing work with no Alloy change.
 - Prompt text is available through the SDK's content mode.
 
 **Cons**:
+- No native Bedrock Guardrails. InvokeModel takes a guardrail through request headers, and whether `AnthropicBedrock` can send them isn't confirmed. The fallback is `ApplyGuardrail` from graph nodes, which adds two calls per turn and can't check the stream as it arrives.
 - Anthropic-only: it doesn't show how LangGraph handles Bedrock as a generic provider.
 - `between_tools` and automatic cache pass-through aren't confirmed.
 - Two SDKs to keep in step.
@@ -292,11 +296,12 @@ The suite is deferred to a later ticket. These findings are kept for it.
 - Drop `disable_parallel_tool_use`.
 - Filter `reasoning` and `reasoning_content` in `sse.ts`.
 - Test the thinking and tool loop for signature bugs.
-- Add an aws-sdk condition and a cache-token source to the Alloy rule, with a fixture.
+- Count a usage span from LangChain's `usage_metadata` in the Alloy rule (not the aws-sdk span), with a fixture.
 
 **Pros**:
+- Bedrock Guardrails on every call through `guardrailConfig`, which is where we expect to end up.
 - The LangChain-native path the ticket names, so the findings are about LangGraph, not Anthropic's SDK.
-- Exposes `guardrailConfig`.
+- Any Bedrock model, not only Claude.
 - Explicit cache points.
 
 **Cons**:
@@ -320,29 +325,36 @@ The suite is deferred to a later ticket. These findings are kept for it.
 | --- | --- | --- | --- |
 | KB retrieval endpoint (`RetrieveCommand`, managed search config) | new `apps/api/src/kb/`, modeled on `search/` | Yes | 0.5 day |
 | `kb_search` tool and a retrieval node, chosen by a flag | `apps/langgraph/src/tools/`, `graph.ts`, `config.ts` | No | 0.5 day |
-| Phoenix in the chart and an Alloy exporter, with text dropped on the lgtm branch | `deploy/helm/travel-agent/templates/alloy.yaml`, a new Phoenix template | Yes | 0.5 day |
-| OpenInference LangChain instrumentation | `apps/langgraph/src/instrumentation.ts` | No | 0.25 day |
+| Phoenix in the chart and an Alloy exporter, with text dropped on the lgtm branch | being added separately, outside this spike | Yes | 0.5 day |
+| OpenInference LangChain instrumentation | being added separately, outside this spike | No | 0.25 day |
 | Promptfoo suite and LangGraph adapter | deferred to a later ticket (see finding 7) | Yes | 2 days, later |
-| Pod credentials (short-term API key, then role credentials) and the egress proof | `fnox.toml`, Tiltfile, chart | Yes | 0.5 day, after IAM |
+| Pod credentials (short-term API key, then role credentials) and the egress proof | `scripts/bedrock-credentials.sh`, chart | Yes | 0.5 day |
 | RAG check script over `questions.jsonl` | `scripts/` | Yes | 0.5 day |
 
 ## Recommendation
 
-Decided: Option A runs the demo, KB and Phoenix on Bedrock inside the timebox. Then about half a day on an Option B branch checks its four gaps for the scorecard: `tool_choice: 'none'`, parallel calls, reasoning blocks in the stream, and cache tokens in tracing. Option B's breakage is about LangChain's Bedrock provider more than LangGraph.
+Decided: Option B is the main path, because we'll most likely want Bedrock Guardrails on every call, and `ChatBedrockConverse` is the route that takes them natively. Its four gaps become work on the real path:
+- bind no tools for the three-search cap;
+- handle parallel calls (`prepareWidget` already does);
+- filter `reasoning` and `reasoning_content` in `sse.ts`;
+- add a cache-token source to the Alloy rule.
+
+Test the thinking and tool loop early. If the signature bugs block the planner's search loop, fall back to Option A for the demo and record the bug in the report.
+
+Guardrails themselves stay out of scope for DEV-1812, so no guardrail is created. `guardrailConfig` doesn't check tool definitions, tool inputs or tool results. Tool gating and screening KB or search results would still use `ApplyGuardrail` from a graph node. Sync streaming mode adds latency against the current 1 to 2 seconds to first text, and that needs measuring when guardrails land.
 
 RAG ships both ways behind a flag (`kb_search` tool, or a retrieval node before the model). A small script in `scripts/` plays the DEV-1806 `questions.jsonl` through the API for each flag setting. It records whether retrieval fired, which articles came back, and whether an internal article reached a reply, and the results go in the Eval log. The same file can become a Promptfoo dataset later. The Promptfoo suite is deferred to a later ticket, so this spike doesn't build it.
 
 Order:
-1. KB endpoint (shared)
-2. Phoenix route (shared)
-3. Option A and the RAG flag
-4. Option B check
+1. Option B, starting with the thinking and tool loop test
+2. KB endpoint (shared)
+3. The RAG flag
 
-Ask for IAM early, because a live Bedrock call and a live KB lookup are both blocked until it lands.
+Observability (Phoenix or Langfuse) is being added separately, and changes stay in this repo.
 
 ## Open Questions
 
-1. Who grants `bedrock:InvokeModel*` and `bedrock:Retrieve` to SnapptTiltDeveloper (or the key's identity)?
+None. The dev role got Converse and `Retrieve` on 2026-12-02.
 
 ## Related Research
 
@@ -352,7 +364,7 @@ Ask for IAM early, because a live Bedrock call and a live KB lookup are both blo
 
 ## Grilling log
 
-- Q1 (Bedrock route), Option A for the demo, then a half-day Option B check, 2026-12-01
+- Q1 (Bedrock route), Option B (`ChatBedrockConverse`) as the main path for native Bedrock Guardrails, with Option A as the fallback; first decided as Option A, changed the same day, 2026-12-01
 - Q2 (RAG shape), both a tool and a node behind a flag, 2026-12-01
 - Q3 (Pod credentials), try both with the API key first; the key must be short-lived and named for the LangGraph spike, 2026-12-01
 - Q4 (Eval suite), Promptfoo deferred to a later ticket, 2026-12-01
@@ -360,3 +372,8 @@ Ask for IAM early, because a live Bedrock call and a live KB lookup are both blo
 - Q6 (Key type), Bedrock short-term key (12h max), named through the secret and env key, 2026-12-01
 - Q7 (RAG check), a small script over `questions.jsonl` for each flag setting, 2026-12-01
 - Q8 (Doc in git), commit this doc on the DEV-1812 branch, 2026-12-01
+
+## Revision Log
+
+- 2026-12-01: Switched the main path from Option A to Option B, because we expect Bedrock Guardrails on every call.
+- 2026-12-02: Brought up to date with the plan and live runs: IAM granted, Phoenix deferred, credentials through a script not fnox, the egress design, the KB's real metadata and guest filter, the question set in the repo, and the usage span as the cache-token source.

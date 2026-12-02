@@ -27,7 +27,9 @@ Units are tokens and credits; there are no USD figures.
 - **`travel_agent_llm_tokens`** (labels `gen_ai_token_type` = `input`|`output`,
   `gen_ai_response_model`, `gen_ai_provider_name`; `job` = `<ns>/travel-agent-<backend>`)
   is derived by each release's own Alloy collector (`templates/alloy.yaml`) from the
-  backends' `gen_ai` spans. `input` includes cache reads and writes. It lands in
+  backends' `gen_ai` spans. LangGraph on Bedrock is counted from its own usage span
+  (scope `travel-agent.llm-usage`, provider `aws.bedrock`), not the AWS SDK's span,
+  which leaves out cache tokens. `input` includes cache reads and writes. It lands in
   Prometheus without a `_total` suffix (the collector's sums aren't marked monotonic);
   `increase()` works on it.
 - **`travel_agent_llm_input_tokens`** (same labels; `gen_ai_token_type` =
