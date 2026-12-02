@@ -35,11 +35,11 @@
 {{- $_ := set $env "LANGGRAPH_PLANNING_MODEL" .models.planning -}}
 {{- /* Overrides the key from existingSecret's envFrom: the pod holds no Anthropic key. */ -}}
 {{- $_ := set $env "ANTHROPIC_API_KEY" "" -}}
-{{- end -}}
 {{- with .credentialsSecret -}}
 {{- $secretEnv = append $secretEnv (dict "name" "AWS_BEARER_TOKEN_BEDROCK" "secret" . "key" "LANGGRAPH_BEDROCK_API_KEY" "optional" true) -}}
 {{- range list "AWS_ACCESS_KEY_ID" "AWS_SECRET_ACCESS_KEY" "AWS_SESSION_TOKEN" -}}
 {{- $secretEnv = append $secretEnv (dict "name" . "secret" $.Values.langgraph.bedrock.credentialsSecret "key" . "optional" true) -}}
+{{- end -}}
 {{- end -}}
 {{- end -}}
 {{- end -}}
