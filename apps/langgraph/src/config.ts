@@ -16,6 +16,13 @@ const EnvSchema = z
     LANGGRAPH_API_TOKEN: z.string().default(''),
     LANGGRAPH_INTAKE_MODEL: z.string().min(1).default('claude-sonnet-5-5'),
     LANGGRAPH_PLANNING_MODEL: z.string().min(1).default('claude-sonnet-5-5'),
+    /** `bedrock` runs both models on Bedrock Converse; the model ids are then inference profile ids. */
+    LANGGRAPH_MODEL_PROVIDER: z
+      .enum(['anthropic', 'bedrock'])
+      .default('anthropic'),
+    LANGGRAPH_BEDROCK_REGION: z.string().min(1).default('us-west-2'),
+    /** RAG for the planner: `tool` adds `kb_search`, `node` retrieves before each planner run. */
+    LANGGRAPH_KB_MODE: z.enum(['off', 'tool', 'node']).default('off'),
     LANGGRAPH_CHECKPOINTER: z
       .enum(['sqlite', 'memory', 'postgres'])
       .default('sqlite'),

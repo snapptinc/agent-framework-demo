@@ -4,6 +4,7 @@ import {
   CANCELLED_RESULT,
   flattenToolCalls,
   repairHistory,
+  toolCallsAsText,
 } from './history.js';
 
 const call = (id: string, name = 'web_search') =>
@@ -101,5 +102,98 @@ describe('flattenToolCalls', () => {
       'Here is your brief.\n[Shown to the guest: present_brief {"destination":"Lisbon"}]',
     );
     expect((flat[1] as AIMessage).tool_calls ?? []).toEqual([]);
+  });
+});
+
+describe('toolCallsAsText', () => {
+  const roles = (ms: { getType(): string }[]) => ms.map((m) => m.getType());
+
+  it('turns a search call and its result into AI text, then guest text', () => {
+    const out = toolCallsAsText([
+      new HumanMessage('Anything on?'),
+      new AIMessage({
+        content: 'Let me check.',
+        tool_calls: [
+          {
+            id: 'a',
+            name: 'web_search',
+            args: { query: 'Lisbon June' },
+            type: 'tool_call',
+          },
+        ],
+      }),
+      new ToolMessage({
+        tool_call_id: 'a',
+        name: 'web_search',
+        content: 'Santo António',
+      }),
+    ]);
+    expect(roles(out)).toEqual(['human', 'ai', 'human']);
+    expect(out[1].content).toBe(
+      'Let me check.\n[Earlier lookup with web_search: {"query":"Lisbon June"}]',
+    );
+    expect((out[1] as AIMessage).tool_calls ?? []).toEqual([]);
+    expect(out[2].content).toBe(
+      '[What that web_search returned]\nSanto António',
+    );
+  });
+
+  it('merges results in a row, and a result followed by the guest, into one guest message', () => {
+    const out = toolCallsAsText([
+      new HumanMessage('hi'),
+      new AIMessage({
+        content: '',
+        tool_calls: [
+          { id: 'a', name: 'web_search', args: {}, type: 'tool_call' },
+          { id: 'b', name: 'web_search', args: {}, type: 'tool_call' },
+        ],
+      }),
+      result('a'),
+      new ToolMessage({
+        tool_call_id: 'b',
+        name: 'web_search',
+        content: CANCELLED_RESULT,
+      }),
+      new HumanMessage('never mind'),
+    ]);
+    expect(roles(out)).toEqual(['human', 'ai', 'human']);
+    const merged = out[2].text;
+    expect(merged).toContain('ok');
+    expect(merged).toContain(CANCELLED_RESULT);
+    expect(merged.endsWith('never mind')).toBe(true);
+  });
+
+  it('passes messages without tools through and adds the note to the last guest message', () => {
+    const history = [
+      new HumanMessage('hi'),
+      new AIMessage('hello'),
+      new HumanMessage('plan it'),
+    ];
+    const out = toolCallsAsText(history, 'NOTE');
+    expect(out[0]).toBe(history[0]);
+    expect(out[1]).toBe(history[1]);
+    expect(out[2].content).toBe('plan it\n\nNOTE');
+  });
+
+  it('drops reasoning blocks from rewritten AI messages', () => {
+    const out = toolCallsAsText([
+      new HumanMessage('hi'),
+      new AIMessage({
+        content: [
+          {
+            type: 'reasoning_content',
+            reasoningText: { text: 'think', signature: 's' },
+          },
+          { type: 'text', text: 'Checking.' },
+        ] as never,
+        tool_calls: [
+          { id: 'a', name: 'web_search', args: {}, type: 'tool_call' },
+        ],
+      }),
+      result('a'),
+    ]);
+    expect(out[1].content).toBe(
+      'Checking.\n[Earlier lookup with web_search: {}]',
+    );
   });
 });

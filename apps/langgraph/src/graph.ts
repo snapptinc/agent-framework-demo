@@ -6,8 +6,11 @@
  *
  *   START → loadIntake ─┬→ intakeAgent → prepareWidget → awaitGuest → loadIntake
  *                       │     └→ END         └→ intakeAgent (invalid widget)
- *                       └→ planner ⇄ search
- *                             └→ END
+ *                       └→ [retrieve] → planner ⇄ search
+ *                                         └→ END
+ *
+ * `retrieve` runs only with `LANGGRAPH_KB_MODE=node`; with `tool`, `kb_search`
+ * joins `web_search` in the search node.
  */
 import type { BaseChatModel } from '@langchain/core/language_models/chat_models';
 import {
@@ -21,6 +24,7 @@ import type { RunnableConfig } from '@langchain/core/runnables';
 import {
   Annotation,
   END,
+  type LangGraphRunnableConfig,
   MessagesAnnotation,
   START,
   StateGraph,
@@ -31,22 +35,30 @@ import { ToolNode } from '@langchain/langgraph/prebuilt';
 import {
   BRIEF_CONFIRMED_MESSAGE,
   IntakeComponent,
-  WEB_SEARCH_TOOL_NAME,
+  KB_SEARCH_EVENT_TYPE,
   WIDGET_NOT_SHOWN_PREFIX,
   WidgetAnswerSchema,
   interestsAnswer,
   type IntakeComponentData,
   type IntakeContext,
+  type KbPassage,
   type WidgetAnswer,
 } from '@travel-agent/shared';
-import type { IntakeClient, SearchClient } from './apiClient.js';
-import { flattenToolCalls, repairHistory } from './history.js';
+import type { IntakeClient, KbClient, SearchClient } from './apiClient.js';
+import {
+  SEARCH_LIMIT_NOTE,
+  flattenToolCalls,
+  repairHistory,
+  toolCallsAsText,
+} from './history.js';
 import {
   INTAKE_FALLBACK_LINE,
   MAX_SEARCHES_PER_REPLY,
   intakePrompt,
   plannerPrompt,
+  type KbPrompt,
 } from './prompts.js';
+import { KB_MAX_RESULTS, kbSearchTool } from './tools/kbSearch.js';
 import { webSearchTool } from './tools/webSearch.js';
 import {
   PRESENT_BRIEF,
@@ -83,6 +95,11 @@ export const GraphState = Annotation.Root({
     reducer: (current, update) => ({ ...current, ...update }),
     default: () => ({}),
   }),
+  /** Help articles retrieved for this run (`node` mode only). */
+  kbPassages: Annotation<KbPassage[] | null>({
+    reducer: (_, next) => next,
+    default: () => null,
+  }),
 });
 export type State = typeof GraphState.State;
 
@@ -92,10 +109,19 @@ export interface WidgetInterrupt {
   widget: IntakeComponentData;
 }
 
+export type KbMode = 'off' | 'tool' | 'node';
+
 export interface GraphDeps {
-  models: { intake: BaseChatModel; planner: BaseChatModel };
+  models: {
+    intake: BaseChatModel;
+    planner: BaseChatModel;
+    /** Provider-specific options for the widget tools (see `Models`). */
+    intakeToolOptions?: Record<string, unknown>;
+  };
   intakeClient: IntakeClient;
   searchClient: SearchClient;
+  /** RAG for the planner; off when absent. */
+  kb?: { client: KbClient; mode: KbMode };
   checkpointer: BaseCheckpointSaver;
 }
 
@@ -128,6 +154,19 @@ function sinceGuest(messages: readonly BaseMessage[]): BaseMessage[] {
     if (m.getType() === 'human' || widgetAnswer) return messages.slice(i + 1);
   }
   return [...messages];
+}
+
+/** What to look up for the guest's latest message: the brief itself on the confirm turn. */
+export function kbQuery(
+  messages: readonly BaseMessage[],
+  intake: IntakeContext,
+): string {
+  const said = textOf(
+    [...messages].reverse().find((m) => m.getType() === 'human')?.content ?? '',
+  );
+  if (said && said !== BRIEF_CONFIRMED_MESSAGE) return said;
+  const about = [intake.purpose, intake.interests].filter(Boolean).join(', ');
+  return [intake.destination, about].filter(Boolean).join(': ');
 }
 
 /** The widget call of the last AI message that hasn't been answered yet. */
@@ -177,16 +216,19 @@ export function buildGraph({
   models,
   intakeClient,
   searchClient,
+  kb,
   checkpointer,
 }: GraphDeps) {
   const webSearch = webSearchTool(searchClient);
+  const kbMode = kb?.mode ?? 'off';
+  const lookups =
+    kb && kbMode === 'tool'
+      ? [webSearch, kbSearchTool(kb.client)]
+      : [webSearch];
+  const lookupNames = new Set<string>(lookups.map((t) => t.name));
   const intakeModel = models.intake.bindTools!(
     [suggestInterests, presentBrief],
-    {
-      // One widget per message; Anthropic's flag for it.
-      tool_choice: { type: 'auto', disable_parallel_tool_use: true },
-      ...CACHE,
-    } as never,
+    { ...models.intakeToolOptions, ...CACHE } as never,
   );
 
   async function loadIntake(_: State, config: RunnableConfig) {
@@ -267,19 +309,55 @@ export function buildGraph({
     };
   }
 
+  async function retrieve(state: State, config: LangGraphRunnableConfig) {
+    try {
+      const { passages } = await kb!.client.retrieve({
+        query: kbQuery(state.messages, state.intake!),
+        maxResults: KB_MAX_RESULTS,
+      });
+      config.writer?.({
+        type: KB_SEARCH_EVENT_TYPE,
+        mode: 'node',
+        state: 'done',
+        documentIds: passages.map((p) => p.documentId),
+      });
+      return { kbPassages: passages };
+    } catch (err) {
+      console.warn(
+        `kb retrieve failed: ${err instanceof Error ? err.name : 'error'}`,
+      );
+      config.writer?.({
+        type: KB_SEARCH_EVENT_TYPE,
+        mode: 'node',
+        state: 'error',
+      });
+      return { kbPassages: [] };
+    }
+  }
+
+  const kbPrompt = (state: State): KbPrompt | undefined =>
+    kbMode === 'tool'
+      ? { mode: 'tool' }
+      : kbMode === 'node'
+        ? { mode: 'node', passages: state.kbPassages ?? [] }
+        : undefined;
+
   async function planner(state: State) {
-    const searches = sinceGuest(state.messages).filter(
-      (m) => ToolMessage.isInstance(m) && m.name === WEB_SEARCH_TOOL_NAME,
+    const lookupsSoFar = sinceGuest(state.messages).filter(
+      (m) => ToolMessage.isInstance(m) && lookupNames.has(m.name ?? ''),
     ).length;
+    const capped = lookupsSoFar >= MAX_SEARCHES_PER_REPLY;
     const model = models.planner.bindTools!(
-      [webSearch],
-      (searches >= MAX_SEARCHES_PER_REPLY
-        ? { tool_choice: 'none', ...CACHE }
-        : CACHE) as never,
+      capped ? [] : lookups,
+      CACHE as never,
+    );
+    const history = flattenToolCalls(
+      repairHistory(state.messages),
+      WIDGET_TOOLS,
     );
     const response = await model.invoke([
-      new SystemMessage(plannerPrompt(state.intake!)),
-      ...flattenToolCalls(repairHistory(state.messages), WIDGET_TOOLS),
+      new SystemMessage(plannerPrompt(state.intake!, kbPrompt(state))),
+      ...(capped ? toolCallsAsText(history, SEARCH_LIMIT_NOTE) : history),
     ]);
     return { messages: [response] };
   }
@@ -289,19 +367,23 @@ export function buildGraph({
       lastAi(state.messages)?.tool_calls?.some((c) => names.has(c.name)),
     ) && AIMessage.isInstance(state.messages.at(-1));
 
+  const toPlanning = kbMode === 'node' ? 'retrieve' : 'planner';
+
   return new StateGraph(GraphState)
     .addNode('loadIntake', loadIntake)
     .addNode('intakeAgent', intakeAgent)
     .addNode('prepareWidget', prepareWidget)
     .addNode('awaitGuest', awaitGuest)
+    .addNode('retrieve', retrieve)
     .addNode('planner', planner)
-    .addNode('search', new ToolNode([webSearch]))
+    .addNode('search', new ToolNode(lookups))
     .addEdge(START, 'loadIntake')
     .addConditionalEdges(
       'loadIntake',
-      (s) => (s.intake?.briefConfirmed === 'yes' ? 'planner' : 'intakeAgent'),
-      ['planner', 'intakeAgent'],
+      (s) => (s.intake?.briefConfirmed === 'yes' ? toPlanning : 'intakeAgent'),
+      ['retrieve', 'planner', 'intakeAgent'],
     )
+    .addEdge('retrieve', 'planner')
     .addConditionalEdges(
       'intakeAgent',
       (s) => (wantsTool(s, WIDGET_TOOLS) ? 'prepareWidget' : END),
@@ -315,7 +397,7 @@ export function buildGraph({
     .addEdge('awaitGuest', 'loadIntake')
     .addConditionalEdges(
       'planner',
-      (s) => (wantsTool(s, new Set([WEB_SEARCH_TOOL_NAME])) ? 'search' : END),
+      (s) => (wantsTool(s, lookupNames) ? 'search' : END),
       ['search', END],
     )
     .addEdge('search', 'planner')

@@ -1,10 +1,19 @@
 import { AIMessage, HumanMessage, ToolMessage } from '@langchain/core/messages';
 import { Command, MemorySaver } from '@langchain/langgraph';
-import type { IntakeContext } from '@travel-agent/shared';
+import {
+  BRIEF_CONFIRMED_MESSAGE,
+  type IntakeContext,
+} from '@travel-agent/shared';
 import { FakeChatModel, callTool } from '../test/fakeModel.js';
-import type { IntakeClient, SearchClient } from './apiClient.js';
-import { buildGraph, CACHE, NOT_SHOWN, RECURSION_LIMIT } from './graph.js';
-import { CANCELLED_RESULT } from './history.js';
+import type { IntakeClient, KbClient, SearchClient } from './apiClient.js';
+import {
+  buildGraph,
+  CACHE,
+  NOT_SHOWN,
+  RECURSION_LIMIT,
+  type KbMode,
+} from './graph.js';
+import { CANCELLED_RESULT, SEARCH_LIMIT_NOTE } from './history.js';
 import { INTAKE_FALLBACK_LINE } from './prompts.js';
 
 const baseIntake: IntakeContext = {
@@ -18,7 +27,13 @@ const baseIntake: IntakeContext = {
   briefConfirmed: 'no',
 };
 
-function setup() {
+function setup({
+  intakeToolOptions,
+  kbMode = 'off',
+}: {
+  intakeToolOptions?: Record<string, unknown>;
+  kbMode?: KbMode;
+} = {}) {
   const intake = { ...baseIntake };
   const drafts: unknown[] = [];
   const intakeClient = {
@@ -33,12 +48,19 @@ function setup() {
     results: [{ title: 'A', url: 'https://example.com/a', snippet: 's' }],
   }));
   const searchClient = { search } as unknown as SearchClient;
+  const retrieve = vi.fn<KbClient['retrieve']>(async () => ({
+    passages: [
+      { documentId: 'A06', title: 'Planning fee', text: 'The fee is $250.' },
+    ],
+  }));
+  const kbClient = { retrieve } as unknown as KbClient;
   const intakeModel = new FakeChatModel();
   const plannerModel = new FakeChatModel();
   const graph = buildGraph({
-    models: { intake: intakeModel, planner: plannerModel },
+    models: { intake: intakeModel, planner: plannerModel, intakeToolOptions },
     intakeClient,
     searchClient,
+    kb: { client: kbClient, mode: kbMode },
     checkpointer: new MemorySaver(),
   });
   const config = {
@@ -60,6 +82,7 @@ function setup() {
     say,
     state,
     search,
+    retrieve,
   };
 }
 
@@ -76,6 +99,17 @@ describe('the graph', () => {
       'suggest_interests',
       'present_brief',
     ]);
+    expect(t.intakeModel.calls[0].options).toEqual(CACHE);
+  });
+
+  it("binds the intake's widget tools with the provider's options", async () => {
+    const t = setup({ intakeToolOptions: { tool_choice: { type: 'auto' } } });
+    t.intakeModel.push(new AIMessage('And what brings you to Lisbon?'));
+    await t.say('Lisbon');
+    expect(t.intakeModel.calls[0].options).toEqual({
+      tool_choice: { type: 'auto' },
+      ...CACHE,
+    });
   });
 
   it('routes a confirmed intake to the planner', async () => {
@@ -208,11 +242,16 @@ describe('the graph', () => {
     );
     await t.say('Research everything');
     expect(t.plannerModel.calls).toHaveLength(4);
-    expect(t.plannerModel.calls[3].tools).toEqual(['web_search']);
-    expect(t.plannerModel.calls[3].options).toEqual({
-      tool_choice: 'none',
-      ...CACHE,
-    });
+    const capped = t.plannerModel.calls[3];
+    expect(capped.tools).toEqual([]);
+    expect(capped.options).toEqual(CACHE);
+    expect(capped.messages.some((m) => ToolMessage.isInstance(m))).toBe(false);
+    expect(
+      capped.messages.some(
+        (m) => AIMessage.isInstance(m) && m.tool_calls?.length,
+      ),
+    ).toBe(false);
+    expect(capped.messages.at(-1)?.text).toContain(SEARCH_LIMIT_NOTE);
   });
 
   it('recovers from a Stop during a search: the cancelled call is answered in place', async () => {
@@ -237,5 +276,94 @@ describe('the graph', () => {
     const next = sent[callIndex + 1] as ToolMessage;
     expect(ToolMessage.isInstance(next) && next.content).toBe(CANCELLED_RESULT);
     expect(sent.at(-1)?.content).toBe('Never mind, just plan it');
+  });
+});
+
+describe('the graph with the knowledge base', () => {
+  const systemText = (t: ReturnType<typeof setup>, i = 0) =>
+    t.plannerModel.calls[i].messages[0].text;
+
+  it('off: binds only web_search and never calls the knowledge base', async () => {
+    const t = setup();
+    t.intake.briefConfirmed = 'yes';
+    t.plannerModel.push(new AIMessage('Hello.'));
+    await t.say('What is the planning fee?');
+    expect(t.plannerModel.calls[0].tools).toEqual(['web_search']);
+    expect(t.retrieve).not.toHaveBeenCalled();
+    expect(systemText(t)).not.toContain('help articles');
+  });
+
+  it('tool: binds kb_search, runs it through the search node and back to the planner', async () => {
+    const t = setup({ kbMode: 'tool' });
+    t.intake.briefConfirmed = 'yes';
+    t.plannerModel.push(
+      callTool('kb_search', { query: 'planning fee' }),
+      new AIMessage('The planning fee is $250.'),
+    );
+    const result = await t.say('What is the planning fee?');
+    expect(t.plannerModel.calls[0].tools).toEqual(['web_search', 'kb_search']);
+    expect(t.retrieve).toHaveBeenCalledWith({
+      query: 'planning fee',
+      maxResults: 4,
+    });
+    const toolResult = result.messages.find(
+      (m: unknown) => ToolMessage.isInstance(m) && m.name === 'kb_search',
+    ) as ToolMessage;
+    expect(toolResult.content).toContain('### Planning fee (A06)');
+    expect(systemText(t)).toContain('with the kb_search tool');
+    expect(result.messages.at(-1)?.text).toBe('The planning fee is $250.');
+  });
+
+  it('tool: counts kb_search and web_search together toward the cap', async () => {
+    const t = setup({ kbMode: 'tool' });
+    t.intake.briefConfirmed = 'yes';
+    t.plannerModel.push(
+      callTool('kb_search', { query: 'fee' }),
+      callTool('web_search', { query: 'Lisbon June' }),
+      callTool('kb_search', { query: 'deposit' }),
+      new AIMessage('Done.'),
+    );
+    await t.say('Fees, events and deposits?');
+    expect(t.plannerModel.calls).toHaveLength(4);
+    expect(t.plannerModel.calls[3].tools).toEqual([]);
+  });
+
+  it("node: retrieves once per run on the guest's words and puts the passages in the prompt", async () => {
+    const t = setup({ kbMode: 'node' });
+    t.intake.briefConfirmed = 'yes';
+    t.plannerModel.push(
+      callTool('web_search', { query: 'Lisbon June' }),
+      new AIMessage('Here you go.'),
+    );
+    await t.say('What is the planning fee for Lisbon?');
+    expect(t.retrieve).toHaveBeenCalledExactlyOnceWith({
+      query: 'What is the planning fee for Lisbon?',
+      maxResults: 4,
+    });
+    expect(t.plannerModel.calls[0].tools).toEqual(['web_search']);
+    expect(systemText(t)).toContain('### Planning fee (A06)\nThe fee is $250.');
+    expect(systemText(t, 1)).toContain('### Planning fee (A06)');
+  });
+
+  it('node: retrieves on the brief, not the confirmation words, on the confirm turn', async () => {
+    const t = setup({ kbMode: 'node' });
+    t.intake.destination = 'Lisbon';
+    t.intake.purpose = 'a food tour';
+    t.intake.briefConfirmed = 'yes';
+    t.plannerModel.push(new AIMessage("I'll start planning."));
+    await t.say(BRIEF_CONFIRMED_MESSAGE);
+    expect(t.retrieve.mock.calls[0][0].query).toBe('Lisbon: a food tour');
+  });
+
+  it('node: still answers when the knowledge base fails', async () => {
+    vi.spyOn(console, 'warn').mockImplementation(() => undefined);
+    const t = setup({ kbMode: 'node' });
+    t.intake.briefConfirmed = 'yes';
+    t.retrieve.mockRejectedValueOnce(new Error('503'));
+    t.plannerModel.push(new AIMessage('Here you go.'));
+    const result = await t.say('What is the planning fee?');
+    expect(result.messages.at(-1)?.text).toBe('Here you go.');
+    expect(systemText(t)).toContain('No help article matched.');
+    vi.restoreAllMocks();
   });
 });

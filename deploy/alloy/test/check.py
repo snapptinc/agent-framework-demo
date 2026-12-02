@@ -16,7 +16,11 @@ expected = {
     (INPUT, "travel-agent-parlant", "cache_write"): 3000,
     (INPUT, "travel-agent-inkeep", "uncached"): 26, (INPUT, "travel-agent-inkeep", "cache_read"): 10085,
     (INPUT, "travel-agent-inkeep", "cache_write"): 200,
+    (TOKENS, "travel-agent-langgraph-bedrock", "input"): 130, (TOKENS, "travel-agent-langgraph-bedrock", "output"): 9,
+    (INPUT, "travel-agent-langgraph-bedrock", "uncached"): 10, (INPUT, "travel-agent-langgraph-bedrock", "cache_read"): 100,
+    (INPUT, "travel-agent-langgraph-bedrock", "cache_write"): 20,
 }
+provider_of = {"travel-agent-langgraph-bedrock": "aws.bedrock"}
 got = {}
 providers = {}
 # The debug exporter prints each ResourceMetrics block, its metrics, then their data points.
@@ -31,14 +35,15 @@ for block in text.split("ResourceMetrics #")[1:]:
         for dp in metric.split("NumberDataPoints #")[1:]:
             t = re.search(r"gen_ai\.token\.type: Str\((\w+)\)", dp)
             v = re.search(r"Value: (\d+)", dp)
-            p = re.search(r"gen_ai\.provider\.name: Str\((\w+)\)", dp)
+            p = re.search(r"gen_ai\.provider\.name: Str\(([\w.]+)\)", dp)
             if t and v:
                 key = (name.group(1), svc.group(1), t.group(1))
                 got[key] = max(got.get(key, 0), int(v.group(1)))
                 providers[key] = p.group(1) if p else None
 bad = {k: (got.get(k), want) for k, want in expected.items() if got.get(k) != want}
 # Every series is labelled with its provider, Inkeep's included (filled in by the transform).
-bad.update({("provider",) + k: (providers.get(k), "anthropic") for k in expected if providers.get(k) != "anthropic"})
+want_provider = lambda k: provider_of.get(k[1], "anthropic")
+bad.update({("provider",) + k: (providers.get(k), want_provider(k)) for k in expected if providers.get(k) != want_provider(k)})
 extra = sorted(set(got) - set(expected))
 if bad or extra:
     print("FAIL", {"mismatched": bad, "unexpected": extra, "got": got})

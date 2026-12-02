@@ -43,6 +43,12 @@ body = {
             # Not LLM usage: ignored.
             ("@opentelemetry/instrumentation-http", [span("POST", {"http.response.status_code": 200}, 3)]),
         ]),
+        resource("travel-agent-langgraph-bedrock", [
+            # LangGraph on Bedrock: its own usage span, 10 uncached + 100 read + 20 written.
+            ("travel-agent.llm-usage", [span("chat us.anthropic.claude-sonnet-5-5", {**usage(130, 9, "us.anthropic.claude-sonnet-5-5"), "gen_ai.provider.name": "aws.bedrock", **cache(100, 20)}, 8)]),
+            # The AWS SDK's span for the same call: input without cache, ignored.
+            ("@opentelemetry/instrumentation-aws-sdk", [span("chat us.anthropic.claude-sonnet-5-5", {**usage(10, 9, "us.anthropic.claude-sonnet-5-5"), "gen_ai.system": "aws.bedrock"}, 9)]),
+        ]),
         resource("travel-agent-parlant", [
             ("com.anthropic.sdk.python", [
                 span("anthropic.messages.create", {**usage(4013, 88, "claude-haiku-5-5"), "gen_ai.provider.name": "anthropic", **cache(0, 3000)}, 4),

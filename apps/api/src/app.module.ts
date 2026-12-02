@@ -9,6 +9,7 @@ import { HealthModule } from './health/health.module.js';
 import { IntakeModule } from './intake/intake.module.js';
 import { LangGraphModule } from './langgraph/langgraph.module.js';
 import { ParlantModule } from './parlant/parlant.module.js';
+import { KbModule } from './kb/kb.module.js';
 import { SearchModule } from './search/search.module.js';
 import { TripsModule } from './trips/trips.module.js';
 
@@ -40,6 +41,7 @@ import { TripsModule } from './trips/trips.module.js';
     IntakeModule,
     // Both backends' planners search through it (Inkeep over MCP, Parlant over REST).
     SearchModule,
+    KbModule,
     TripsModule,
   ],
   providers: [TelemetryShutdown],

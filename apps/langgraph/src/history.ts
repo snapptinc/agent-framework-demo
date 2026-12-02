@@ -1,5 +1,6 @@
 import {
   AIMessage,
+  HumanMessage,
   ToolMessage,
   type BaseMessage,
 } from '@langchain/core/messages';
@@ -105,6 +106,63 @@ export function flattenToolCalls(
       continue;
     out.push(message);
   }
+  return out;
+}
+
+/** Closes the planner's capped call: lookups are over for this reply. */
+export const SEARCH_LIMIT_NOTE =
+  '[No more lookups in this reply. Answer the guest now from what you have.]';
+
+/**
+ * The history with tool calls and results as plain text, for a call that
+ * binds no tools: Bedrock Converse rejects `toolUse`/`toolResult` blocks
+ * without a `toolConfig`. Calls become a line on their AI message, results
+ * become guest-side text merged into the neighbouring guest message so the
+ * roles keep alternating, and `note` is added to the last guest message.
+ * Rewritten AI messages keep only their text, so no reasoning block is
+ * replayed without the tool call it belonged to.
+ */
+export function toolCallsAsText(
+  messages: readonly BaseMessage[],
+  note?: string,
+): BaseMessage[] {
+  const out: BaseMessage[] = [];
+  const pushHuman = (text: string) => {
+    const last = out.at(-1);
+    if (last && HumanMessage.isInstance(last))
+      out[out.length - 1] = new HumanMessage({
+        id: last.id,
+        content: `${textBlocks(last.content)}\n\n${text}`,
+      });
+    else out.push(new HumanMessage(text));
+  };
+  for (const message of messages) {
+    if (AIMessage.isInstance(message) && message.tool_calls?.length) {
+      const calls = message.tool_calls
+        .map(
+          (c) => `[Earlier lookup with ${c.name}: ${JSON.stringify(c.args)}]`,
+        )
+        .join('\n');
+      out.push(
+        new AIMessage({
+          id: message.id,
+          content: [textBlocks(message.content), calls]
+            .filter(Boolean)
+            .join('\n'),
+        }),
+      );
+    } else if (ToolMessage.isInstance(message)) {
+      pushHuman(
+        `[What that ${message.name ?? 'lookup'} returned]\n${textBlocks(message.content)}`,
+      );
+    } else if (
+      HumanMessage.isInstance(message) &&
+      HumanMessage.isInstance(out.at(-1))
+    ) {
+      pushHuman(textBlocks(message.content));
+    } else out.push(message);
+  }
+  if (note) pushHuman(note);
   return out;
 }
 

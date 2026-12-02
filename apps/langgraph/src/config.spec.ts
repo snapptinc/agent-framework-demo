@@ -17,6 +17,39 @@ describe('loadConfig', () => {
   });
 });
 
+describe('loadConfig (model provider)', () => {
+  it('defaults to the Anthropic API in us-west-2', () => {
+    const config = loadConfig({});
+    expect(config.LANGGRAPH_MODEL_PROVIDER).toBe('anthropic');
+    expect(config.LANGGRAPH_BEDROCK_REGION).toBe('us-west-2');
+  });
+
+  it('accepts bedrock, rejects anything else and treats empty as unset', () => {
+    expect(
+      loadConfig({ LANGGRAPH_MODEL_PROVIDER: 'bedrock' })
+        .LANGGRAPH_MODEL_PROVIDER,
+    ).toBe('bedrock');
+    expect(() => loadConfig({ LANGGRAPH_MODEL_PROVIDER: 'openai' })).toThrow(
+      /LANGGRAPH_MODEL_PROVIDER/,
+    );
+    expect(
+      loadConfig({ LANGGRAPH_MODEL_PROVIDER: '' }).LANGGRAPH_MODEL_PROVIDER,
+    ).toBe('anthropic');
+  });
+});
+
+describe('loadConfig (knowledge base)', () => {
+  it('defaults RAG off and accepts tool and node only', () => {
+    expect(loadConfig({}).LANGGRAPH_KB_MODE).toBe('off');
+    expect(loadConfig({ LANGGRAPH_KB_MODE: 'node' }).LANGGRAPH_KB_MODE).toBe(
+      'node',
+    );
+    expect(() => loadConfig({ LANGGRAPH_KB_MODE: 'both' })).toThrow(
+      /LANGGRAPH_KB_MODE/,
+    );
+  });
+});
+
 describe('loadConfig (postgres)', () => {
   it('needs a URL for the postgres checkpointer', () => {
     expect(() => loadConfig({ LANGGRAPH_CHECKPOINTER: 'postgres' })).toThrow(
