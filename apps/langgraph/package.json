@@ -13,6 +13,7 @@
     "test": "vitest run"
   },
   "dependencies": {
+    "@arizeai/openinference-instrumentation-langchain": "^4.2.4",
     "@aws-sdk/client-bedrock-runtime": "^3.1183.0",
     "@fastify/otel": "^1.0.2",
     "@langchain/aws": "^1.5.3",

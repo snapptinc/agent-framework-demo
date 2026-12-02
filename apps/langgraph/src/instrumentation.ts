@@ -5,6 +5,9 @@
  *
  * Only node: builtins are imported statically. Everything else loads after the
  * ESM hook is registered, so http, undici, Fastify and pg get patched.
+ * LangChain is patched by hand (OpenInference's hook only matches its CommonJS
+ * build), and the AWS SDK isn't instrumented: OpenInference's span is the
+ * Bedrock call's LLM span.
  */
 import { createRequire } from 'node:module';
 import { pathToFileURL } from 'node:url';
@@ -32,9 +35,14 @@ if (
   const { getNodeAutoInstrumentations } =
     await import('@opentelemetry/auto-instrumentations-node');
   const { FastifyOtelInstrumentation } = await import('@fastify/otel');
+  const { LangChainInstrumentation } =
+    await import('@arizeai/openinference-instrumentation-langchain');
+  const callbackManager = await import('@langchain/core/callbacks/manager');
+  const langchain = new LangChainInstrumentation();
 
   const sdk = new NodeSDK({
     instrumentations: [
+      langchain,
       getNodeAutoInstrumentations({
         '@opentelemetry/instrumentation-http': {
           ignoreIncomingRequestHook: (req) => HEALTH.has(path(req.url)),
@@ -43,6 +51,7 @@ if (
         // values (guest answers, checkpoint blobs) stay unrecorded:
         // enhancedDatabaseReporting is left at its default (off).
         '@opentelemetry/instrumentation-pg': { requireParentSpan: true },
+        '@opentelemetry/instrumentation-aws-sdk': { enabled: false },
       }),
       new FastifyOtelInstrumentation({
         registerOnInitialization: true,
@@ -51,6 +60,7 @@ if (
     ],
   });
   sdk.start();
+  langchain.manuallyInstrument(callbackManager);
   // No signal listener here: the app owns shutdown and calls flushTelemetry()
   // last (see telemetry.ts).
   (globalThis as Record<symbol, unknown>)[

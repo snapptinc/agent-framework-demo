@@ -847,6 +847,7 @@ No database migrations. The Bedrock path is off by default in `values.yaml`. `va
 - 2026-12-02: Question set added from the engineer's copy. The KB filter is now the DEV-1806 README's guest filter (active, public, customer audience): on visibility alone, the staff-facing public A37 ranks first for Q27. Article ids and titles come from `source_id` and `title` metadata (an earlier note saying they were missing came from a truncated printout). The leak check now reads reply text for `INT-` codes and `must_not_contain`.
 - 2026-12-02: Phase 1 built. Live checks: Converse rejects tool blocks without `toolConfig`, accepts same-role turns in a row, and Haiku rejects `between_tools`, so thinking is chosen per model and the Bedrock thinking config key is gone. Anthropic keeps `disable_parallel_tool_use`. Added the live smoke test.
 - 2026-12-02: The dev role now has Bedrock access, checked live. Dropped the "needs IAM" gating, marked Phase 7 step 1 done and recorded the real KB metadata keys.
+- 2026-12-02: Main's trace fan-out merged into the branch; observability done after all: OpenInference's LangChain instrumentation in LangGraph, the AWS SDK instrumentation off, the usage span marked as a plain span for Langfuse and Phoenix, and text gated on `otel.anthropicContentMode`. Results in the spike report's **Observability**.
 
 ## Review Status
 

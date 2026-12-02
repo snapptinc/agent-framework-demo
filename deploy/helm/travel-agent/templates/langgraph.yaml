@@ -39,6 +39,11 @@
 {{- end -}}
 {{- end -}}
 {{- $_ := include "travel-agent.otelEnv" (dict "root" . "env" $env "service" "travel-agent-langgraph" "runtime" "node") -}}
+{{- if .Values.otel.enabled -}}
+{{- $hide := ne .Values.otel.anthropicContentMode "content" | toString -}}
+{{- $_ := set $env "OPENINFERENCE_HIDE_INPUTS" $hide -}}
+{{- $_ := set $env "OPENINFERENCE_HIDE_OUTPUTS" $hide -}}
+{{- end -}}
 {{ include "travel-agent.deployment" (merge (dict "env" $env "envFromSecret" .Values.langgraph.existingSecret "volumes" $volumes "volumeMounts" $mounts "secretEnv" $secretEnv) $ctx) }}
 ---
 {{ include "travel-agent.service" $ctx }}

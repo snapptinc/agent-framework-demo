@@ -70,6 +70,8 @@ describe('LlmUsageSpans', () => {
         'gen_ai.usage.output_tokens': 9,
         'gen_ai.usage.cache_read.input_tokens': 100,
         'gen_ai.usage.cache_write.input_tokens': 20,
+        'langfuse.observation.type': 'span',
+        'openinference.span.kind': 'UNKNOWN',
       },
     });
     expect(JSON.stringify(spans)).not.toContain('secret');

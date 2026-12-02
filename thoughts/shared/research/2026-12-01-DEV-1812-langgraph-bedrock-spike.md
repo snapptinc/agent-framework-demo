@@ -27,7 +27,7 @@ last_updated_by: "David Wagnon"
 
 ## Summary
 
-LangGraph can cover all seven questions, and most of the work is in code we already own. We reach Bedrock through `ChatBedrockConverse`, because we expect Bedrock Guardrails on every call and it takes `guardrailConfig` natively. The cost is three gaps the graph has to absorb: `tool_choice: 'none'` throws, parallel tool calls can't be turned off, and thinking blocks change shape so `sse.ts` must filter the new ones. Cost tracking also needs a new source for cache tokens. `ChatAnthropic` with Anthropic's Bedrock client avoids all of that and is the fallback. KB retrieval is shared with the other two spikes, so it belongs in the API. Observability (Phoenix or Langfuse) is being added separately, and the Promptfoo suite is deferred to a later ticket. The plan built and ran all of this on 2026-12-02; results are in `docs/spikes/DEV-1812-langgraph-on-bedrock.md`.
+LangGraph can cover all seven questions, and most of the work is in code we already own. We reach Bedrock through `ChatBedrockConverse`, because we expect Bedrock Guardrails on every call and it takes `guardrailConfig` natively. The cost is three gaps the graph has to absorb: `tool_choice: 'none'` throws, parallel tool calls can't be turned off, and thinking blocks change shape so `sse.ts` must filter the new ones. Cost tracking also needs a new source for cache tokens. `ChatAnthropic` with Anthropic's Bedrock client avoids all of that and is the fallback. KB retrieval is shared with the other two spikes, so it belongs in the API. Observability works in both Langfuse and Phoenix through OpenInference's LangChain instrumentation, and the Promptfoo suite is deferred to a later ticket. The plan built and ran all of this on 2026-12-02; results are in `docs/spikes/DEV-1812-langgraph-on-bedrock.md`.
 
 ## Investigation Goal
 
@@ -173,13 +173,13 @@ Trade-offs to write up: binding per node keeps tool access tight and is easy to 
 
 Phoenix fits a local spike better, and DEV-1457 already points at it. Choosing between them is out of scope.
 
-**Getting prompt, reply, tool calls and KB lookups onto spans:**
-- **`@arizeai/openinference-instrumentation-langchain` 4.x** is callback-based and lists `@langchain/core` 1.x support. It gives spans per chain, LLM call, tool and retriever, with input and output text, so it covers every item the ticket lists. It needs manual instrumentation of `@langchain/core/callbacks/manager` in `instrumentation.ts`. Not confirmed: LangGraph.js on Node 26 ESM.
-- **Route A gets prompt and reply text more cheaply:** set `ANTHROPIC_OPEN_TELEMETRY_TRACES_CONTENT_MODE=content` on the LangGraph pod. Tool and KB spans would still be HTTP spans only.
-- **`instrumentation-aws-sdk`** records no message content.
-- **No double counting.** OpenInference LLM spans carry `llm.token_count.*` and their own scope. The token rule matches by scope, so they won't be counted twice. That is the problem `docs/agent-frameworks.md:114` hit with OpenLLMetry.
+**Getting prompt, reply, tool calls and KB lookups onto spans** (tried live on 2026-12-02, results in the spike report):
+- **`@arizeai/openinference-instrumentation-langchain` 4.2.4** works on LangGraph.js 1.7 under Node 26 ESM when the preload imports `@langchain/core/callbacks/manager` and calls `manuallyInstrument` (its automatic hook only matches the CommonJS build). It gives a CHAIN span per graph node, a TOOL span per tool, and an LLM span per model call with `llm.input_messages` / `llm.output_messages`, token counts and `session.id` from the thread id. It records no cache-write tokens and drops reasoning blocks.
+- **`instrumentation-aws-sdk`** records no message content, and its Bedrock span's input excludes cache tokens.
+- **Each call had to be one LLM span.** Langfuse and Phoenix treat any span with `gen_ai.operation.name` or a model name as a generation, so the AWS SDK span, our usage span and OpenInference's span all priced the same call. The token rule matches by scope, so the Grafana metric was never affected.
+- **Text follows `otel.anthropicContentMode`** through `OPENINFERENCE_HIDE_INPUTS` and `OPENINFERENCE_HIDE_OUTPUTS`, which hide values, chat messages and tool definitions.
 
-**Collector.** Add `otelcol.exporter.otlphttp "phoenix"` to the trace fan-out in `alloy.yaml`. Put a transform on the lgtm branch only that drops `input.value`, `output.value`, `llm.input_messages.*`, `llm.output_messages.*` and `gen_ai.*.messages`, so text goes to Phoenix and not to the shared stack. The same processor is where scrubbing goes before real data. Swapping Phoenix for Langfuse is then an exporter change, as the ticket wants.
+**Collector.** Main's trace fan-out (`otel.extraTraceExporters`, PR #8) sends every trace to each extra exporter, and tilt-workspace adds Langfuse and Phoenix. Nothing drops text on the way to Tempo, so in dev's content mode prompts reach the local lgtm stack too, as Parlant's already do. A transform on the lgtm branch is where scrubbing would go before real data.
 
 ### 5. Caching
 
@@ -325,8 +325,8 @@ The suite is deferred to a later ticket. These findings are kept for it.
 | --- | --- | --- | --- |
 | KB retrieval endpoint (`RetrieveCommand`, managed search config) | new `apps/api/src/kb/`, modeled on `search/` | Yes | 0.5 day |
 | `kb_search` tool and a retrieval node, chosen by a flag | `apps/langgraph/src/tools/`, `graph.ts`, `config.ts` | No | 0.5 day |
-| Phoenix in the chart and an Alloy exporter, with text dropped on the lgtm branch | being added separately, outside this spike | Yes | 0.5 day |
-| OpenInference LangChain instrumentation | being added separately, outside this spike | No | 0.25 day |
+| Langfuse and Phoenix exporters in Alloy | done on main (`otel.extraTraceExporters`) | Yes | done |
+| OpenInference LangChain instrumentation | done on this branch | No | 0.25 day |
 | Promptfoo suite and LangGraph adapter | deferred to a later ticket (see finding 7) | Yes | 2 days, later |
 | Pod credentials (short-term API key, then role credentials) and the egress proof | `scripts/bedrock-credentials.sh`, chart | Yes | 0.5 day |
 | RAG check script over `questions.jsonl` | `scripts/` | Yes | 0.5 day |
@@ -350,7 +350,7 @@ Order:
 2. KB endpoint (shared)
 3. The RAG flag
 
-Observability (Phoenix or Langfuse) is being added separately, and changes stay in this repo.
+Observability uses main's trace fan-out to Langfuse and Phoenix, with OpenInference in LangGraph, and changes stay in this repo.
 
 ## Open Questions
 
@@ -377,3 +377,4 @@ None. The dev role got Converse and `Retrieve` on 2026-12-02.
 
 - 2026-12-01: Switched the main path from Option A to Option B, because we expect Bedrock Guardrails on every call.
 - 2026-12-02: Brought up to date with the plan and live runs: IAM granted, Phoenix deferred, credentials through a script not fnox, the egress design, the KB's real metadata and guest filter, the question set in the repo, and the usage span as the cache-token source.
+- 2026-12-02: Observability tried live after main's trace fan-out merged: OpenInference's LangChain instrumentation, one LLM span per call, and text following the content setting.

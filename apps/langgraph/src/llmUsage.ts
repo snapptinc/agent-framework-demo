@@ -17,7 +17,8 @@ export const LLM_USAGE_SCOPE = 'travel-agent.llm-usage';
  * the release collector's token rule (`alloy.yaml`) can count it. The AWS SDK's
  * own Bedrock span isn't counted: its input excludes cache reads and writes.
  * `gen_ai.usage.input_tokens` includes them, as on the Anthropic SDK spans.
- * Carries no message text.
+ * Carries no message text. Langfuse and Phoenix are told it's a plain span, so
+ * only OpenInference's LLM span for the same call counts there.
  */
 export class LlmUsageSpans extends BaseCallbackHandler {
   name = 'llm-usage-spans';
@@ -46,6 +47,8 @@ export class LlmUsageSpans extends BaseCallbackHandler {
             'gen_ai.operation.name': 'chat',
             'gen_ai.provider.name': 'aws.bedrock',
             'gen_ai.request.model': this.model,
+            'langfuse.observation.type': 'span',
+            'openinference.span.kind': 'UNKNOWN',
           },
         },
         context.active(),
