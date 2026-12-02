@@ -13,7 +13,7 @@ import {
   type IntakeContext,
   type KbPassage,
 } from '@travel-agent/shared';
-import { formatPassages } from './tools/kbSearch.js';
+import { KB_UNAVAILABLE, formatPassages } from './tools/kbSearch.js';
 import { PRESENT_BRIEF, SUGGEST_INTERESTS } from './tools/widgets.js';
 
 export const MAX_SEARCHES_PER_REPLY = 3;
@@ -78,9 +78,12 @@ ${styleAndTone(intake)}
 ${UNBREAKABLE_RULES}`;
 }
 
-/** How the planner gets help articles: as a tool, or retrieved before it runs. */
+/**
+ * How the planner gets help articles: as a tool, or retrieved before it runs.
+ * In node mode, `passages: null` means the retrieval failed.
+ */
 export type KbPrompt =
-  { mode: 'tool' } | { mode: 'node'; passages: readonly KbPassage[] };
+  { mode: 'tool' } | { mode: 'node'; passages: readonly KbPassage[] | null };
 
 function kbSection(kb: KbPrompt | undefined): string {
   if (!kb) return '';
@@ -88,6 +91,11 @@ function kbSection(kb: KbPrompt | undefined): string {
   if (kb.mode === 'tool')
     return `## Our help articles
 Search our help articles with the ${KB_SEARCH_TOOL_NAME} tool. ${rules} ${KB_SEARCH_TOOL_NAME} and web_search together count toward the ${MAX_SEARCHES_PER_REPLY} lookups per reply.
+
+`;
+  if (!kb.passages)
+    return `## Our help articles
+${KB_UNAVAILABLE}
 
 `;
   return `## Our help articles

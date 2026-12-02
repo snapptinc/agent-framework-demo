@@ -95,7 +95,7 @@ export const GraphState = Annotation.Root({
     reducer: (current, update) => ({ ...current, ...update }),
     default: () => ({}),
   }),
-  /** Help articles retrieved for this run (`node` mode only). */
+  /** Help articles retrieved for this run (`node` mode only); `null` when the lookup failed. */
   kbPassages: Annotation<KbPassage[] | null>({
     reducer: (_, next) => next,
     default: () => null,
@@ -331,7 +331,7 @@ export function buildGraph({
         mode: 'node',
         state: 'error',
       });
-      return { kbPassages: [] };
+      return { kbPassages: null };
     }
   }
 
@@ -339,7 +339,7 @@ export function buildGraph({
     kbMode === 'tool'
       ? { mode: 'tool' }
       : kbMode === 'node'
-        ? { mode: 'node', passages: state.kbPassages ?? [] }
+        ? { mode: 'node', passages: state.kbPassages }
         : undefined;
 
   async function planner(state: State) {

@@ -63,4 +63,10 @@ describe('prompts', () => {
       'No help article matched.',
     );
   });
+
+  it('say the articles are unavailable in node mode when retrieval failed', () => {
+    const planner = plannerPrompt(full, { mode: 'node', passages: null });
+    expect(planner).toContain('help articles are unavailable');
+    expect(planner).not.toContain('No help article matched.');
+  });
 });

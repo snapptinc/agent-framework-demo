@@ -363,7 +363,8 @@ describe('the graph with the knowledge base', () => {
     t.plannerModel.push(new AIMessage('Here you go.'));
     const result = await t.say('What is the planning fee?');
     expect(result.messages.at(-1)?.text).toBe('Here you go.');
-    expect(systemText(t)).toContain('No help article matched.');
+    expect(systemText(t)).toContain('help articles are unavailable');
+    expect(systemText(t)).not.toContain('No help article matched.');
     vi.restoreAllMocks();
   });
 });
