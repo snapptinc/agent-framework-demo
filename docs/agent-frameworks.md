@@ -493,23 +493,23 @@ travel knowledge base, and keep the cost dashboard right? The spike's seven ques
 with effort and what is LangGraph-specific against shared.
 
 **Method.** The dev cluster, with LangGraph on `ChatBedrockConverse` (Sonnet 5.5
-planner; intake on Sonnet, then Haiku), a short-term Bedrock API key and the egress
-policy on. The comparison script in the browser; `scripts/play-langgraph.ts` for
+planner; intake on Sonnet, then Haiku for step 8; dev now runs Sonnet for both), a
+short-term Bedrock API key and the egress policy on. The comparison script in the browser; `scripts/play-langgraph.ts` for
 timings and for the 40 DEV-1806 questions in each KB mode; Tempo and Prometheus for
 tokens. Plan and per-step notes:
 `thoughts/shared/plans/2026-12-01-DEV-1812-langgraph-bedrock.md`.
 
 **Answers.** Effort is rough, for someone new to the code.
 
-| Question                   | Answer                                                                                                                                                                                                                                                                          | Effort                                     | LangGraph-specific or shared                                                                                                             |
-| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
-| 1. Bedrock inference       | `ChatBedrockConverse`, now the only provider (the Anthropic path was removed after the spike). Three Converse gaps absorbed in the graph (see **LangGraph on Bedrock**). The pod holds no Anthropic key and can't reach `api.anthropic.com`                                     | 1 to 1.5 days, with tests, chart and Alloy | The model factory and graph changes are LangGraph's. The credentials script, egress policy and token rule are shared                     |
-| 2. RAG over the Bedrock KB | `POST /api/kb/retrieve` in the API (managed search, guest filter), used as a `kb_search` tool or a `retrieve` node behind `LANGGRAPH_KB_MODE`                                                                                                                                   | 1 day                                      | The endpoint is shared (Inkeep and Parlant can call it as a tool). The node is LangGraph's, and the tool is a few lines on any framework |
-| 3. Tool calls              | See **Tool calls in LangGraph**                                                                                                                                                                                                                                                 | Nothing new to build                       | LangGraph's                                                                                                                              |
-| 4. LLM observability       | Deferred: Phoenix or Langfuse is being added separately. The research doc's finding 4 has the plan (an Alloy exporter, OpenInference's LangChain instrumentation)                                                                                                               | About 0.75 day, estimated                  | The collector route is shared; the instrumentation is LangGraph's                                                                        |
-| 5. Caching                 | Works as on the Anthropic API (results below). `cache_control` becomes `cachePoint` blocks                                                                                                                                                                                      | Part of 1                                  | Provider-specific, not LangGraph-specific                                                                                                |
-| 6. Guardrails              | Hook points only, none built. Bedrock Guardrails go on the model through `guardrailConfig`, but don't check tool definitions, inputs or results. Graph nodes can call `ApplyGuardrail`, Presidio or NeMo's `/v1/checks`; the API is the shared inbound point; `sse.ts` outbound | Not built                                  | The API hook is shared; nodes and the SSE hook are LangGraph's                                                                           |
-| 7. Evals (Promptfoo)       | Deferred to a later ticket. The play script and `data/snapaway-travel-kb/questions.jsonl` are its seed; the research doc's finding 7 has the design                                                                                                                             | About 2 days, estimated                    | Shared, with one adapter per backend                                                                                                     |
+| Question                   | Answer                                                                                                                                                                                                                                                                                                          | Effort                                     | LangGraph-specific or shared                                                                                                             |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------- |
+| 1. Bedrock inference       | `ChatBedrockConverse`, now the only provider (the Anthropic path was removed after the spike). Three Converse gaps absorbed in the graph (see **LangGraph on Bedrock**). The pod holds no Anthropic key and can't reach `api.anthropic.com`                                                                     | 1 to 1.5 days, with tests, chart and Alloy | The model factory and graph changes are LangGraph's. The credentials script, egress policy and token rule are shared                     |
+| 2. RAG over the Bedrock KB | `POST /api/kb/retrieve` in the API (managed search, guest filter), used as a `kb_search` tool or a `retrieve` node behind `LANGGRAPH_KB_MODE`                                                                                                                                                                   | 1 day                                      | The endpoint is shared (Inkeep and Parlant can call it as a tool). The node is LangGraph's, and the tool is a few lines on any framework |
+| 3. Tool calls              | See **Tool calls in LangGraph**                                                                                                                                                                                                                                                                                 | Nothing new to build                       | LangGraph's                                                                                                                              |
+| 4. LLM observability       | Deferred until the trace fan-out lands. Langfuse and Phoenix run in tilt-workspace (PR #99) and need this repo's `feat/alloy-trace-fan-out` (extra Alloy exporters). On Bedrock, prompt and reply text also needs OpenInference's LangChain instrumentation: the Anthropic SDK's content mode no longer applies | About 0.75 day, estimated                  | The collector route is shared; the instrumentation is LangGraph's                                                                        |
+| 5. Caching                 | Works as on the Anthropic API (results below). `cache_control` becomes `cachePoint` blocks                                                                                                                                                                                                                      | Part of 1                                  | Provider-specific, not LangGraph-specific                                                                                                |
+| 6. Guardrails              | Hook points only, none built. Bedrock Guardrails go on the model through `guardrailConfig`, but don't check tool definitions, inputs or results. Graph nodes can call `ApplyGuardrail`, Presidio or NeMo's `/v1/checks`; the API is the shared inbound point; `sse.ts` outbound                                 | Not built                                  | The API hook is shared; nodes and the SSE hook are LangGraph's                                                                           |
+| 7. Evals (Promptfoo)       | Deferred to a later ticket. The play script and `data/snapaway-travel-kb/questions.jsonl` are its seed; the research doc's finding 7 has the design                                                                                                                                                             | About 2 days, estimated                    | Shared, with one adapter per backend                                                                                                     |
 
 **Streaming after a tool call** (the Lisbon events question; first text / first text
 after the search result / whole turn).
@@ -559,9 +559,19 @@ should fail).
 - **The dashboard counts Bedrock exactly**, as `aws.bedrock` with the inference
   profile id: 99,097 input tokens in the metric and in Tempo.
 
-**Follow-ups.** Add `turbo.json` to the Tiltfile's rebuild triggers (tilt-workspace).
-Count the usage of a call cut short by Stop. Trace UI, guardrails and the Promptfoo
-suite have their own tickets.
+**Follow-ups.**
+
+- Merge `feat/alloy-trace-fan-out` and add OpenInference's LangChain instrumentation,
+  then compare LangGraph in Langfuse and Phoenix.
+- tilt-workspace: add `turbo.json` to the Tiltfile's rebuild triggers, and stop putting
+  `ANTHROPIC_API_KEY` in the LangGraph Secret (the chart blanks it today).
+- Retire the shared fnox/SSM `LANGGRAPH_INTAKE_MODEL` and `LANGGRAPH_PLANNING_MODEL`
+  values once this merges: LangGraph now reads `LANGGRAPH_BEDROCK_*_MODEL`, and the old
+  values hold Anthropic API ids.
+- Count the usage of a call cut short by Stop.
+- The 17 deferred findings in the DEV-1812 code review
+  (`thoughts/shared/reviews/2026-12-02-DEV-1812-…md`).
+- Guardrails and the Promptfoo suite have their own tickets.
 
 ### 2026-11-22: First LangGraph runs on the dev cluster
 
