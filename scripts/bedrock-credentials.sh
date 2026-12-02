@@ -49,12 +49,14 @@ restart() {
 case "$mode" in
   key | role)
     role_credentials "$tmp/api.env"
-    write_secret "$api_secret" "$tmp/api.env"
     if [[ $mode == key ]]; then
-      printf 'LANGGRAPH_BEDROCK_API_KEY=%s\n' "$(AWS_PROFILE="$profile" NODE_NO_WARNINGS=1 node scripts/bedrock-short-term-key.mjs)" >"$tmp/langgraph.env"
+      key=$(AWS_PROFILE="$profile" NODE_NO_WARNINGS=1 node scripts/bedrock-short-term-key.mjs)
+      [[ -n $key ]] || { echo "No Bedrock key was generated; the Secrets are unchanged." >&2; exit 1; }
+      printf 'LANGGRAPH_BEDROCK_API_KEY=%s\n' "$key" >"$tmp/langgraph.env"
     else
       cp "$tmp/api.env" "$tmp/langgraph.env"
     fi
+    write_secret "$api_secret" "$tmp/api.env"
     write_secret "$langgraph_secret" "$tmp/langgraph.env"
     restart
     echo "Credentials expire at $(expiry); a key expires then too, or after 12 hours if sooner."
