@@ -1,3 +1,5 @@
 [secrets]
 ANTHROPIC_API_KEY      = { default = "sk-ant-..." }
 LANGGRAPH_INTAKE_MODEL = { default = "claude-haiku-5-5" }
+# Without Bedrock access, run Inkeep on the Anthropic API directly:
+# INKEEP_LLM = { default = "anthropic" }

@@ -177,6 +177,9 @@ otelcol.processor.k8sattributes "ip" {
 //   - provider: the Anthropic SDKs set gen_ai.provider.name; Inkeep's AI SDK spans
 //     only say gen_ai.system ("anthropic.messages"), so fill it in. Extend the map
 //     when a provider is added (e.g. the AWS SDK's Bedrock spans).
+//   - Bedrock: a response id starting msg_bdrk_ means Bedrock served the call (Inkeep
+//     through the API's Bedrock proxy, or an SDK's Bedrock client), so the provider
+//     is aws.bedrock, whatever the SDK said.
 //   - cache writes: the Anthropic SDKs say gen_ai.usage.cache_write.input_tokens,
 //     the AI SDK gen_ai.usage.cache_creation.input_tokens; copy the latter over.
 //   - a usage-bearing span without cache attributes (a source that doesn't report
@@ -187,6 +190,7 @@ otelcol.processor.transform "genai" {
   trace_statements {
     context    = "span"
     statements = [
+      `set(attributes["gen_ai.provider.name"], "aws.bedrock") where IsMatch(attributes["gen_ai.response.id"], "^msg_bdrk_")`,
       `set(attributes["gen_ai.provider.name"], "anthropic") where attributes["gen_ai.provider.name"] == nil and IsMatch(attributes["gen_ai.system"], "^anthropic")`,
       `set(attributes["gen_ai.usage.cache_write.input_tokens"], attributes["gen_ai.usage.cache_creation.input_tokens"]) where attributes["gen_ai.usage.cache_write.input_tokens"] == nil and attributes["gen_ai.usage.cache_creation.input_tokens"] != nil`,
       `set(attributes["gen_ai.usage.cache_read.input_tokens"], 0) where attributes["gen_ai.usage.input_tokens"] != nil and attributes["gen_ai.usage.cache_read.input_tokens"] == nil`,

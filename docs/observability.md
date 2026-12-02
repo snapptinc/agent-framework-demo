@@ -68,3 +68,15 @@ lgtm doesn't run it, so spans carry no pod or deployment labels locally. Nothing
 - It needs no Kubernetes API access (passthrough mode) and no RBAC.
 - `deploy/alloy/test/token-rule.sh` tests the token rule locally with Docker, and
   `deploy/alloy/test/fan-out.sh` tests that traces reach each extra exporter.
+
+## Egress
+
+- The in-chart Inkeep API (`app.kubernetes.io/component: inkeep-api`) needs
+  HTTPS to `api.pwnedpasswords.com`: its `migrate` init container checks the
+  manage UI's admin password against Have I Been Pwned, and without that the
+  pod never starts.
+- With `bedrockProxy.enabled`, the chart adds a NetworkPolicy that blocks
+  Inkeep's egress to Anthropic's API range (`bedrockProxy.blockedEgressCidrs`)
+  and leaves everything else open, so Inkeep's model calls can only go through
+  the API's Bedrock proxy. Those calls' tokens carry
+  `gen_ai.provider.name="aws.bedrock"`.

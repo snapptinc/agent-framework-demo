@@ -56,6 +56,8 @@ body = {
                 span("ai.streamText.doStream", {**usage(10311, 118, "claude-haiku-5-5"), "gen_ai.system": "anthropic.messages", "gen_ai.usage.cache_read.input_tokens": 10085, "gen_ai.usage.cache_creation.input_tokens": 200}, 6),
                 # The outer span of the same call: no gen_ai.usage.*, ignored.
                 span("ai.streamText", {"ai.usage.inputTokens": 10311}, 7),
+                # Served by Bedrock through the API's proxy: the response id says so.
+                span("ai.streamText.doStream", {**usage(500, 20, "claude-haiku-5-5"), "gen_ai.system": "anthropic.messages", "gen_ai.response.id": "msg_bdrk_01test", "gen_ai.usage.cache_read.input_tokens": 400}, 8),
             ]),
         ]),
     ]
