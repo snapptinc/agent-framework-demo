@@ -68,10 +68,6 @@ Everything is on the DEV-1812 branch.
   KB cases need `langgraph.kbMode: tool`.
 - Traces show in Langfuse (localhost:3900) and Phoenix (localhost:3910), project
   `travel-agent`.
-- Write-ups: this file; plans `thoughts/shared/plans/2026-12-01-DEV-1812-langgraph-bedrock.md`
-  and `2026-12-03-DEV-1812-guardrails-evals-and-criteria.md`; research
-  `thoughts/shared/research/2026-12-01-DEV-1812-langgraph-bedrock-spike.md` and
-  `2026-12-02-DEV-1812-guardrails-and-promptfoo.md`.
 
 ## Evidence
 
@@ -228,8 +224,8 @@ Effort is rough, for someone new to the code.
   values once this merges: LangGraph now reads `LANGGRAPH_BEDROCK_*_MODEL`, and the old
   values hold Anthropic API ids.
 - Count the usage of a call cut short by Stop.
-- The 17 deferred findings in the DEV-1812 code review
-  (`thoughts/shared/reviews/2026-12-02-DEV-1812-…md`).
+- The code review findings deferred as out of scope for a spike, such as retrying a
+  throttled `ApplyGuardrail` call and recording model-level blocks on a span.
 - NeMo Guardrails as a sidecar has its own ticket.
 - Bring `docs/agent-frameworks.md` up to date for LangGraph once this merges (see
   **Out of date in agent-frameworks.md**).
@@ -383,8 +379,7 @@ Gaps:
 
 ### Guardrails and evals
 
-`thoughts/shared/research/2026-12-02-DEV-1812-guardrails-and-promptfoo.md` has the
-comparison and sources. LangGraph makes all four easy to plug in because we own every
+We compared the four options below. LangGraph makes all four easy to plug in because we own every
 node and the streaming server: a check is a node before the model, a call inside a
 tool, or a step before `server.ts` writes the reply. LangChain's ready-made
 `piiMiddleware` only works inside `createAgent`, which this graph doesn't use, so
