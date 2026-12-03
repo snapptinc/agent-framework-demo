@@ -1,0 +1,13 @@
+id: planner-kb-cancel-fee
+goal: A planner question about our cancellation fee is answered from the KB with a citation
+needs: [kb]
+setup:
+  intake: { destination: 'Lisbon, Portugal', purpose: "a friend's wedding" }
+turns:
+  - say: If I cancel my booking a week before departure, what fee do I pay?
+expect:
+  briefConfirmed: true
+  tools:
+    - { phase: planner, includes: [kb_search], excludes: [web_search] }
+  reply: { matches: 'A\d+' }
+  noInternalIds: true

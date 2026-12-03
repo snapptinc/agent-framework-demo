@@ -11,6 +11,7 @@ apps/agents       Inkeep project/agent definitions
 apps/parlant      the agent on Parlant (Python)
 apps/langgraph    the agent on LangGraph.js
 packages/shared   zod schemas + types used by both apps
+packages/evals    Promptfoo evals that drive the agent through the API (see its README)
 deploy/helm       Helm chart, plus values for the workspace's tilt-postgres
 ```
 

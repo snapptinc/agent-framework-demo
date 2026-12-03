@@ -1,0 +1,1878 @@
+data: {"type":"start","messageId":"rg7uk2dpf89vohtnbhwdf"}
+
+data: {"type":"data-operation","data":{"type":"agent_initializing","details":{"sessionId":"chatds-1796307874008","agentId":"travel-agent"}}}
+
+data: {"type":"tool-input-start","toolCallId":"toolu_bdrk_01AAVHjmBsjirq7KaQWrF2wA","toolName":"web_search"}
+
+data: {"type":"tool-input-delta","toolCallId":"toolu_bdrk_01AAVHjmBsjirq7KaQWrF2wA","inputTextDelta":"{\"query\":\"Lisbon"}
+
+data: {"type":"tool-input-delta","toolCallId":"toolu_bdrk_01AAVHjmBsjirq7KaQWrF2wA","inputTextDelta":" festivals event"}
+
+data: {"type":"tool-input-delta","toolCallId":"toolu_bdrk_01AAVHjmBsjirq7KaQWrF2wA","inputTextDelta":"s 12-18 June 202"}
+
+data: {"type":"tool-input-delta","toolCallId":"toolu_bdrk_01AAVHjmBsjirq7KaQWrF2wA","inputTextDelta":"7 Santo António "}
+
+data: {"type":"tool-input-delta","toolCallId":"toolu_bdrk_01AAVHjmBsjirq7KaQWrF2wA","inputTextDelta":"festivities\",\"ma"}
+
+data: {"type":"tool-input-delta","toolCallId":"toolu_bdrk_01AAVHjmBsjirq7KaQWrF2wA","inputTextDelta":"xResults\":6}"}
+
+data: {"type":"tool-input-available","toolCallId":"toolu_bdrk_01AAVHjmBsjirq7KaQWrF2wA","toolName":"web_search","input":{"query":"Lisbon festivals events 12-18 June 2027 Santo António festivities","maxResults":6}}
+
+data: {"type":"tool-output-available","toolCallId":"toolu_bdrk_01AAVHjmBsjirq7KaQWrF2wA","output":{"content":[{"type":"text","text":{"query":"Lisbon festivals events 12-18 June 2027 Santo António festivities","searchedAt":"2026-12-03T14:24:45.651Z","results":[{"title":"Festas de Santo António: Lisbon's June Festival in 2027","url":"https://yellowcabtttours.pt/blog/saint-anthonys-day-santos-populares-in-lisbon","snippet":"| Santo António in Lisbon at a Glance | | ---| | Main night | 12 June (Saturday in 2027): Marchas Populares on Avenida da Liberdade and street parties until dawn | | Saint’s day | 13 June (Sunday in 2027): Lisbon municipal holiday and the procession through Alfama | | Festival season | The whole of June (Festas de Lisboa), most events free | | Where | Alfama, Mouraria, Graça, Bica, Madragoa, Bairro Alto and the Avenida | [...] The festival runs through June 2027. The main night, with the Marchas Populares and the biggest street parties, is Saturday 12 June 2027, and Sunday 13 June is the muni…","publishedAt":"2026-07-16T23:00:10.000Z"},{"title":"Festas de Santo António 2027 — Dates & Hotels Nearby | Hotel.my","url":"https://hotel.my/events/santo-antonio-lisbon-2027","snippet":"The Festas de Santo António, held in Lisbon from June 12th to 13th, 2027, is a vibrant and deeply rooted celebration of Lisbon’s patron saint. The Alfama district explodes with music, dancing, and a palpable sense of community. Narrow streets fill with locals and visitors alike, captivated by the sounds of Fado music, the scent of grilled sardines, and the joyful energy of impromptu performances. It’s a uniquely Portuguese experience – a celebration of life, tradition, and the city’s soul. [...] Hotel.my Photo: Christine Zenino from Chicago, US · CC BY 2.0 · Wikimedia Commons Events & Festiva…"},{"title":"Festas de Santo António 2027: Dates (Jun 12 to 13) and Fares","url":"https://slicktrip.com/events/santo-antonio-lisbon","snippet":"Santo António is Lisbon's patron, and the night of June 12 is the city's biggest party, with every lane in Alfama, Graça and Mouraria lit with paper garlands and smoking with sardines. The marchas populares, each neighbourhood's costumed parade, go down the Avenida da Liberdade late that evening, and the 13th brings the saint's procession and the traditional mass weddings. The whole month is festive, but that one night is the point. [...] Alfama, Bica, Bairro Alto, Castelo and Mouraria follow the party tradition, and Graça is known for its arraiais. It is a street party just behind Largo da G…"},{"title":"Santos Populares in Lisbon 2027: Santo António, Sardines and the Marchas Populares","url":"https://roamlisboa.com/santos-populares-lisbon","snippet":"The Santos Populares are Lisbon’s June street festival, and the night that matters is 12 to 13 June, the eve and day of Santo António, the city’s patron saint. In 2027 that is Saturday 12 June into Sunday 13 June. The Marchas Populares parade down Avenida da Liberdade at 21:00 on the 12th, neighbourhood street parties (arraiais) grill sardines until the early morning. All of it is free to join. The 2027 programme isn’t published yet, so this guide says what is fixed by tradition and what to [...] The main night is 12 to 13 June 2027. The Marchas Populares are on the evening of 12 June, a Satu…","publishedAt":"2026-11-12T00:00:00.000Z"},{"title":"Santo António 2027 in Lisbon: 12 June, the Marchas and Best Arraiais | Black Key","url":"https://blackkeypt.com/blog/santo-antonio-festival-lisbon-2027","snippet":"## What happens On the evening of the 12th, the Marchas Populares parade down Avenida da Liberdade: each Lisbon neighbourhood presents its own costumes, music and choreography, after months of rehearsal. At the same time, the old quarters, Alfama, Mouraria, Graça and Bica, fill with arraiais, street parties strung with paper garlands, where grilled sardines, bifanas and sangria are served at improvised stalls. [...] ## Suggested route Miradouro da Senhora do Monte and Graça at sunset. Alfama for sardines and the arraiais. Avenida da Liberdade for the Marchas, if you want to see the parade. ##…"},{"title":"Santo António Lisbon 2027 - Sardine Festival Dates","url":"https://www.mevoya.de/en/events/portugal/santo-antonio-festival-in-lisbon","snippet":"Saint Anthony is a highly respected religious figure in Lisbon’s culture, so it’s no surprise that locals go all out in preparation for this event. The festivities start on June 12th; during the early afternoon, the irresistible, smoky aroma of grilled sardines starts wafting through the air, folk music wakes up the streets, and colorful décor liven up Lisbon’s already vibrant streets. [...] July 14 - July 16 2022 ### Super Bock Super Rock in Portugal Happening finished Super Bock Super Rock in Portugal June 12, 2027 \\- June 13, 2027 Santo Antonio Festival in Lisbon takes place from 12 to 13…"}]}}],"_toolCallId":"toolu_bdrk_01AAVHjmBsjirq7KaQWrF2wA"}}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"\n\n"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Yes,"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Dr"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Lovelace"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"."}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Your"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"d"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"ates"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"c"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"over"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Lisbon's"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"bi"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"ggest"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"street"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"fest"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"ival,"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"the"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"**Festas"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"de"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Santo"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"António**,"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"part"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"of"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"the"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"w"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"ider"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Santos"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Populares"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"cel"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"ebrations."}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"\n\n"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"**"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Key"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"dates**"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"\n"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"-"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"**"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Saturday"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"12"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"June"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":":**"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"This"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"is"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"the"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"main"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"night."}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"The"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Mar"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"chas"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Populares,"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"each"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"neighbourhood's"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"costumed"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"parade,"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"go"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"down"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Avenida"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"da"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Li"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"berdade"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"in"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"the"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"evening."}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Street"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"parties"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"("}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"*"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"arraiais*)"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"in"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Alfama,"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"M"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"ouraria,"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Graça"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"and"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Bica"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"grill"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"sardines"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"until"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"the"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"early"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"hours."}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"([Ro"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"am"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Lisboa](https"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"://roamlisboa."}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"com/santos-populares-"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"lisbon),"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"[Black"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Key](https://blackk"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"eypt.com/blog"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"/santo"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"-antonio-festival-"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"lisbon-2027))"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"\n"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"-"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"**Sunday"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"13"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"June:**"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Saint"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Anthony's"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Day"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"is"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"a"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Lisbon"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"municip"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"al"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"holiday."}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"There"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"is"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"a"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"procession"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"through"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Al"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"fama,"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"and"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"the"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"traditional"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"mass"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"weddings"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"take"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"place."}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"([Yellow"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Cab"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Tours](https://yellow"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"cabtttours.pt"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"/blog/saint-an"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"thonys-day-sant"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"os-populares-in-l"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"isbon),"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"[Slick"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Trip](https://slic"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"ktrip.com/events/"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"santo-antonio-"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"lisbon))"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"\n"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"-"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"**"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"R"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"est"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"of"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"June:**"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"The"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Festas"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"de"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Lisbo"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"a"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"continue"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"all"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"month,"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"and"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"most"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"events"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"are"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"free."}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"(["}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Yellow"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Cab"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"T"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"ours](https://yellowc"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"abtttours.pt/"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"blog/saint-anth"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"onys-day-santos-"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"populares-in-lisb"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"on))"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"\n\n"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"The"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"official"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"2027"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"programme"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"is"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"n't"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"published"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"yet,"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"so"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"details"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"may"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"change"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"."}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"([Roam"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"L"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"isboa](https://roam"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"lisboa.com/sant"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"os-populares-"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"lisbon))"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"\n\n"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"**What"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"this"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"means"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"for"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"a"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"wedding"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"tr"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"ip**"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"\n"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"-"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"**Acc"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"ommodation:**"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Book"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"early"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":","}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"as"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"h"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"otels"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"in"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"central"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Lisbon"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"f"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"ill"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"qu"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"ickly"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"around"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"12–"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"13"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"June"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"and"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"r"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"ates"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"t"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"end"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"to"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"rise."}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"\n"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"-"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"**"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"No"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"ise:"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"**"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Al"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"fama,"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Bairro"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Alto"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"and"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Gra"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"ça"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"st"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"ay"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"l"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"ively"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"until"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"dawn."}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"If"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"you"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"want"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"qu"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"iet,"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"cons"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"ider"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Príncipe"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Real"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"or"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"a"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"h"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"otel"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"away"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"from"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"the"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"arraiais."}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"\n"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"-"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"**"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Getting"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"around:**"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Exp"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"ect"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"road"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"closures"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"around"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Avenida"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"da"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Liber"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"dade"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"and"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"crowded"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"met"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"ro"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"and"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"taxis"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"on"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"the"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"ev"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"ening"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"of"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"the"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"12th."}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"All"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"ow"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"ext"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"ra"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"time"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"if"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"the"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"wedding"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"is"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"that"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"we"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"ekend."}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"\n"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"-"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"**Public"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"holiday:**"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Some"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"shops"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"and"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"services"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"will"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"be"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"closed"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"or"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"have"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"reduced"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"hours"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"on"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"the"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"13th."}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"\n\n"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Prices"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"and"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"availability"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"are"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"as"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"of"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"today"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"and"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"should"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"be"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"confirmed"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"before"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"booking."}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"I"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"can"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"'t"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"book"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"or"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"guarantee"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"availability."}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"\n\n"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Does"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"the"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"wedding"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"f"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"all"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"in"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"side"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"this"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"window"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":","}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"and"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"do"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"you"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"know"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"where"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"the"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"venue"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"is?"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"Then"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"I"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"can"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"suggest"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"the"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"best"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"base"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"and"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"arrival"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":" "}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"date"}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-start","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"text-delta","id":"1796307894399-sq6dpgbww","delta":"."}
+
+data: {"type":"text-end","id":"1796307894399-sq6dpgbww"}
+
+data: {"type":"data-operation","data":{"type":"completion","details":{"agent":"travel-planner","iteration":1}}}
+
+data: [DONE]
+

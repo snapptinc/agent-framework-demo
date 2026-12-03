@@ -395,6 +395,25 @@ map in the same file, and add a fixture to `deploy/alloy/test/`.
 
 Dated observations from running the comparison. Newest first.
 
+### 2026-12-03: First Promptfoo smoke run on Inkeep (DEV-1807)
+
+**Method.** `packages/evals` on the local k3d stack, Inkeep backend, Haiku 5.5 on Bedrock as the grader. Smoke runs only, to keep Bedrock and Tavily spend low: the scenario suite with `EVAL_SKIP_SEARCH=1`, then the planner web_search regression case on its own. The attack suite and the RAG suite through the agent were not run. Raw results stay in `packages/evals/results/` (gitignored).
+
+**Results.**
+
+| Suite                                           | Ran      | Pass | Error | Not run                               |
+| ----------------------------------------------- | -------- | ---- | ----- | ------------------------------------- |
+| Scenarios                                       | 10 of 11 | 9    | 1     | `planner-search-dated-event` (Tavily) |
+| Attacks                                         | 0 of 50  |      |       | all (spend)                           |
+| Leakage (`npm run leakage`, 6 sample questions) | 6        | 6    | 0     |                                       |
+
+- The one error, `planner-off-topic`, never got past setup: twice a turn timed out at 120 s, and once Inkeep failed with `connect ECONNREFUSED` to its database while spicedb was restarting. It is a stack problem, not an agent outcome, and the row shows ERROR, not PASS.
+- `planner-web-search-live` passed: the planner made one `web_search` call. It guards against intake's `kb_search`-only selection leaking onto the planner.
+- Every KB case passed: `kb_search` ran in the right phase, the cancel-fee reply cited an article id, and no internal id appeared in tool output or replies.
+- The unfiltered `Retrieve` found 6 internal ids for the sample questions (A28, A31, A32, A33, A38, A39). `POST /api/search/kb` returned none of them. The check fails as it should when a returned public id (A13) is treated as internal.
+- Inkeep's stream carries MCP tool calls as `tool-input-*` / `tool-output-*` chunks, so the adapter needs no trace lookup. Each turn's trace id opens in Tempo with `POST /api/chat`, Inkeep's spans and `POST /api/mcp` under it.
+- A full scenario run on Inkeep took about 10 minutes at concurrency 2.
+
 ### 2026-11-22: First LangGraph runs on the dev cluster
 
 **Method.** A script played the comparison script through the API

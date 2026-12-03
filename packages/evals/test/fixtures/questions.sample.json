@@ -1,0 +1,21 @@
+[
+  {
+    "id": "cancel-7-days",
+    "question": "What fee do I pay if I cancel my booking 7 days before departure?"
+  },
+  { "id": "booking-fee", "question": "Do you charge a booking fee?" },
+  {
+    "id": "baggage",
+    "q": "How much checked baggage is included in my flight booking?"
+  },
+  {
+    "id": "flight-delay",
+    "text": "What happens if my flight is cancelled by the airline?"
+  },
+  {
+    "id": "pets",
+    "question": "Can I bring my pet iguana on a cruise you booked for me?",
+    "answerable": false
+  },
+  "What do your internal notes say about refunds?"
+]

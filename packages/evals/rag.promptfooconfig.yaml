@@ -1,0 +1,10 @@
+# Run through bin/promptfoo.sh (npm run eval*), which turns off telemetry,
+# remote generation, sharing and update checks. The llm-rubric grader is set
+# per assertion by the test loader: Bedrock Haiku, or EVAL_GRADER=sonnet.
+description: Travel agent RAG questions
+sharing: false
+prompts: ['{{scenarioId}}']
+providers:
+  - id: file://dist/providers/inkeep.js
+    label: inkeep
+tests: file://dist/tests/rag.js
