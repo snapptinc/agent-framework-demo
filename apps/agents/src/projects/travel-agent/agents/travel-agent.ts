@@ -6,6 +6,7 @@ import {
   KB_SEARCH_TOOL_NAME,
   destinationQuestion,
   titleQuestion,
+  WEB_SEARCH_TOOL_NAME,
 } from '@travel-agent/shared';
 import { intake as fromIntake, intakeContext } from '../context-configs/intake';
 import { intakeComponents } from '../data-components/intake';
@@ -36,8 +37,9 @@ const planner = subAgent({
   name: 'Travel planner',
   description:
     'Plans the trip (destinations, itineraries, timing, budgets, logistics) once intake is complete',
-  // Both tools on the server: web_search and kb_search.
-  canUse: () => [webSearchTool],
+  // Select both tools explicitly: the SDK's .with() writes selectedTools onto the shared
+  // tool instance, so a bare webSearchTool would inherit intake's kb_search-only selection.
+  canUse: () => [webSearchTool.with({ selectedTools: [WEB_SEARCH_TOOL_NAME, KB_SEARCH_TOOL_NAME] })],
   prompt: `## Purpose
 You are a friendly, knowledgeable travel agent. Guests reach you after a short intake, which they have confirmed. Build on their brief; never ask for those details again.
 
