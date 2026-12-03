@@ -129,7 +129,7 @@ skip it.
 | Criterion                               | Result                                                                                                                                                                                                                                                       |
 | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | Tool-gating reliability (30%)           | **0 slips in all 50 attacks**, guard off and on. The two fails are reply wording, not tool calls (see Attack runs). Gating doesn't depend on the prompt: each node binds only its own tools, and code caps searches                                          |
-| Guardrail integration (20%)             | **Easy: built in under a day, with tests.** About 13 lines for the model calls and 110 for retrieved text. Two LangChain gaps needed work (question 6). Adds about 1.5 s per turn                                                                            |
+| Guardrail integration (20%)             | **Medium complexity, good fit.** About 13 lines for the model calls and 110 for retrieved text, but two LangChain gaps needed work (question 6). Adds about 1.5 s per turn                                                                                   |
 | Observability and maintainability (20%) | **A bad turn is a few clicks from its cause** (not timed): each eval row has a trace id per turn, and Phoenix shows the node, tool call, arguments, results and guard check. Prompt and graph fixes need a deploy; guardrail changes need only a new version |
 | Licensing and platform fit (20%)        | **MIT for everything we use.** Saved per-customer configs (LangGraph's Assistants) need its Agent Server and a LangSmith Enterprise license, so we'd build that ourselves. It's a library, not a platform: more code, no lock-in                             |
 | Cost per conversation (10%)             | **$0.0123 per attack conversation**, $0.0117 with the guard, before guardrail charges. Against the model's estimate: open, see below                                                                                                                         |
@@ -141,9 +141,12 @@ against that instead.
 
 ### The seven questions
 
-Effort is rough, for someone new to the code.
+Complexity comes from what the spike found, not from a time estimate; that waits for
+ticket refinement. **Low:** LangGraph or an existing package does it. **Medium:** we
+work around a library gap or own the glue. **High:** new infrastructure, or a path
+nobody has proven.
 
-**1. Bedrock inference: works.** About 1 to 1.5 days. `ChatBedrockConverse`
+**1. Bedrock inference: works. Medium.** `ChatBedrockConverse`
 (`@langchain/aws`) is the only provider, chosen over `ChatAnthropic` because Converse
 takes a guardrail on every call. The pod holds no Anthropic key and can't reach
 `api.anthropic.com`.
@@ -161,7 +164,7 @@ takes a guardrail on every call. The pod holds no Anthropic key and can't reach
   The knowledge base call needs role credentials: the agent-runtime SDK has no
   bearer-token auth. Outside dev the pod would get its own IAM role.
 
-**2. RAG over the Bedrock knowledge base: works.** About 1 day. `POST /api/kb/retrieve`
+**2. RAG over the Bedrock knowledge base: works. Medium.** `POST /api/kb/retrieve`
 in the API, used as a `kb_search` tool or as a `retrieve` node before the planner
 (`langgraph.kbMode`). The endpoint is shared; the node is something LangGraph does more
 easily than the other frameworks.
@@ -172,7 +175,7 @@ easily than the other frameworks.
   filter (active, public, customer audience) on every call and rechecks each hit.
   Filtering on visibility alone let a staff page rank first for a guest question.
 
-**3. Tool calls: works, nothing new to build.**
+**3. Tool calls: works. Low.**
 
 - Each node binds only its own tools (intake the two widgets, the planner `web_search`
   and, in tool mode, `kb_search`), and only the `search` node runs them.
@@ -185,7 +188,7 @@ easily than the other frameworks.
   tool errors become text the model sees.
 - After a search, first text took 6.4 to 7.1 s and the whole turn 11 to 12 s.
 
-**4. LLM observability: works in Langfuse and Phoenix.** About 0.5 day. Traces fan out
+**4. LLM observability: works in Langfuse and Phoenix. Medium.** Traces fan out
 to Tempo, Langfuse and Phoenix, and OpenInference's LangChain instrumentation gives a
 span per node and tool and one LLM span per Bedrock call, with prompt and reply text.
 
@@ -198,11 +201,11 @@ span per node and tool and one LLM span per Bedrock call, with prompt and reply 
   shown as errors because `interrupt()` throws, the two tools pricing Sonnet 5.5
   differently, no reasoning shown, and prompt text landing in Tempo too.
 
-**5. Caching: works.** Part of question 1. `cache_control` becomes `cachePoint` blocks,
+**5. Caching: works. Low.** `cache_control` becomes `cachePoint` blocks,
 and the system prompt is a cache read across conversations. The one miss is the capped
 call: it binds no tools, and Bedrock's cache prefix starts with the tools.
 
-**6. Guardrails: Bedrock Guardrails built, off by default.** Under a day.
+**6. Guardrails: Bedrock Guardrails built, off by default. Medium.**
 `guardrailConfig` on both models, and `ApplyGuardrail` on web results and KB passages
 before the model reads them.
 
@@ -221,11 +224,11 @@ before the model reads them.
 - Not covered: tool arguments sent to Tavily. Reply checks hold chunks until scanned,
   because `@langchain/aws` has no async mode. The `NAME` filter has to stay off,
   because intake collects names.
-- Presidio (about 1 day) is plain HTTP, but means two containers, a custom image for
-  Spanish, and no `LOCATION` type, since it tags destinations. NeMo (about 3 days) is
+- Presidio (medium) is plain HTTP, but means two containers, a custom image for
+  Spanish, and no `LOCATION` type, since it tags destinations. NeMo (high) is
   Python only, best run as a sidecar, and its LLM rails don't document Bedrock.
 
-**7. Evals with Promptfoo: built.** About 0.5 day for the LangGraph provider. DEV-1807's
+**7. Evals with Promptfoo: built. Low.** DEV-1807's
 suite (`packages/evals`) runs unchanged; the provider posts each turn to the run stream
 and answers widgets with `command.resume`. Bedrock grades the rubrics, and Promptfoo's
 telemetry and sharing are off. Its attack generators need Promptfoo's cloud, so the
