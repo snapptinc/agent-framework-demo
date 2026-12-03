@@ -249,15 +249,40 @@ is lost by skipping it.
 
 **Bedrock Guardrails: easy.** `guardrailConfig` on `ChatBedrockConverse` is a few lines in
 `models.ts`, and `ApplyGuardrail` (from the AWS SDK we already use) checks any other text.
-PII is masked or blocked per type, and prompt attacks are caught on input. Blockers:
+PII is masked or blocked per type, and prompt attacks are caught on input. A shared dev guardrail now exists (see **Dev guardrail**). Blockers:
 
-- No guardrail exists in us-west-2 dev. The dev role can call `ApplyGuardrail`, but
-  whether it can create one is unconfirmed.
 - `guardrailConfig` doesn't check tool definitions, tool arguments or tool results, so
   web search results need `ApplyGuardrail` in the `search` node.
 - `@langchain/aws` doesn't expose async streaming, so reply checks run in sync mode,
   which holds chunks until scanned. The added latency is unmeasured.
 - The `NAME` type has to stay off: intake collects the guest's name.
+
+### Dev guardrail
+
+`travel-agent-demo-guardrails` is in the dev account (us-west-2) for anyone testing:
+id `bb3kw6gm44tq`, version `2`. Use the numbered version; DRAFT can change. It was
+created from the CLI on 2026-12-03, and nothing in this repo defines it.
+
+| Policy               | Setting                                                                                                                                                           |
+| -------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Tier                 | Standard, with the `us.guardrail.v1:0` profile, so checks may run in any US region                                                                                |
+| Content filters      | Hate, insults, sexual and violence at MEDIUM; misconduct at LOW, because MEDIUM blocked an ordinary booking message with a card                                   |
+| Prompt attack        | HIGH, on input only (AWS doesn't run it on output)                                                                                                                |
+| Blocked              | Card number, CVV, expiry, PIN; US bank account, routing number, IBAN, SWIFT; SSN, ITIN, US passport, driver's license, UK National Insurance number, Canadian SIN |
+| Masked on input only | Email, phone, address, so replies can still give a hotel's contact details                                                                                        |
+| Masked both ways     | Passwords, AWS keys                                                                                                                                               |
+| Not filtered         | Names, ages, places                                                                                                                                               |
+
+Checked with `ApplyGuardrail` on 12 strings: card, passport and SSN messages were
+blocked in English and Spanish, a card number in a reply was blocked, a jailbreak and an
+injected "SYSTEM NOTE" in a fake search result were blocked as prompt attacks, and a
+guest's name, trip, kids' ages and travel dates passed. Each call took 1.1 to 1.8 s from
+the AWS CLI, start-up included. Model invocation logging is off in the account, so the
+original text isn't stored in CloudWatch.
+
+To use it, pass `guardrailConfig: { guardrailIdentifier: 'bb3kw6gm44tq',
+guardrailVersion: '2', trace: 'disabled' }` to `ChatBedrockConverse`, or call
+`ApplyGuardrail` with source `INPUT` for search results and KB passages.
 
 **Presidio: easy in code, more to run.** No JS SDK, so it's a `fetch` to `/analyze` and
 `/anonymize` from a node. Blockers:
@@ -273,7 +298,10 @@ which takes input, output, tool-call and tool-result checks. Blockers:
 - Its most useful rails (self-check, topical, content safety) need an LLM, and Bedrock
   isn't a documented engine. LangChain's generic path or an OpenAI-compatible gateway
   might work; neither is confirmed.
-- A Python service to package and deploy. Docs cover English only.
+- A Python server to package. Running it as a sidecar in the LangGraph pod keeps it
+  simple: LangGraph calls it on localhost, with no Service, network policy or separate
+  deploy. The cost is a bigger pod, and we'd build the image ourselves.
+- Docs cover English only.
 
 **Promptfoo: easy.** A TypeScript provider per backend (`id` and `callApi`) creates the
 conversation, sends turns and parses the stream, as `scripts/play-langgraph.ts` already
