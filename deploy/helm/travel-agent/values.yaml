@@ -180,6 +180,9 @@ inkeep:
     # The database roles' passwords are basic-auth Secrets <release>-db-inkeep and
     # <release>-db-spicedb, like the other backends'.
     secret: ''
+    # Digest of that Secret's contents, set by whoever makes it (the Tiltfile). It becomes
+    # the API pod's checksum/inkeep-secret annotation, so a new bypass secret rolls the API.
+    secretChecksum: ''
     # Keep the "inkeep" and "spicedb" database roles even while Inkeep is off (dev:
     # Tilt turns it off when another backend is selected, and its data should stay).
     keepDatabases: false
