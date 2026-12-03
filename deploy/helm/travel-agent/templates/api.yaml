@@ -30,6 +30,9 @@
 {{- if .Values.inkeep.server.enabled -}}
 {{- /* The run API bypass secret comes from the Inkeep server's own Secret. */ -}}
 {{- $secretEnv = append $secretEnv (dict "name" "INKEEP_AGENTS_RUN_API_BYPASS_SECRET" "secret" .Values.inkeep.server.secret "key" "INKEEP_AGENTS_RUN_API_BYPASS_SECRET") -}}
+{{- with .Values.inkeep.server.secretChecksum -}}
+{{- $_ := set $extra "podAnnotations" (dict "checksum/inkeep-secret" .) -}}
+{{- end -}}
 {{- end -}}
 {{- if .Values.postgres.enabled -}}
 {{- $cluster := include "travel-agent.postgresClusterName" . -}}

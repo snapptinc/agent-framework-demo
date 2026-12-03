@@ -42,7 +42,7 @@ plus an optional "envFromSecret" naming a Secret whose keys all become env vars,
 optional "volumes" / "volumeMounts" lists, an optional "secretEnv" list of
 (dict "name" "ENV_VAR" "secret" "secret-name" "key" "key"), and an optional "strategy" (the
 Deployment's rollout strategy, e.g. Recreate for a ReadWriteOnce volume), and an optional
-"initContainers" list (rendered as given).
+"initContainers" list (rendered as given), and an optional "podAnnotations" dict.
 .values.podSecurityContext, if set, becomes the pod's securityContext.
 .values.probe, if set, replaces the httpGet on .values.healthPath in all three probes
 (e.g. tcpSocket: {port: http}).
@@ -73,6 +73,12 @@ spec:
       labels:
         {{- include "travel-agent.labels" $root | nindent 8 }}
         app.kubernetes.io/component: {{ .component }}
+      {{- with .podAnnotations }}
+      annotations:
+        {{- range $name, $value := . }}
+        {{ $name }}: {{ $value | toString | quote }}
+        {{- end }}
+      {{- end }}
     spec:
       {{- with $v.podSecurityContext }}
       securityContext:
