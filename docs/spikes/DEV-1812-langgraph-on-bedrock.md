@@ -224,9 +224,8 @@ before the model reads them.
 - Not covered: tool arguments sent to Tavily. Reply checks hold chunks until scanned,
   because `@langchain/aws` has no async mode. The `NAME` filter has to stay off,
   because intake collects names.
-- Presidio (medium) is plain HTTP, but means two containers, a custom image for
-  Spanish, and no `LOCATION` type, since it tags destinations. NeMo (high) is
-  Python only, best run as a sidecar, and its LLM rails don't document Bedrock.
+- Presidio (medium) and NeMo (high) weren't built. **Guardrails and PII redaction**
+  below compares what they would add.
 
 **7. Evals with Promptfoo: built. Low.** DEV-1807's
 suite (`packages/evals`) runs unchanged; the provider posts each turn to the run stream
@@ -240,6 +239,77 @@ attacks stay a static file.
   confuses the model.
 - Settle what "the model's estimate" means for the cost criterion.
 - Count guardrail charges per conversation and add them to the cost.
+
+## Guardrails and PII redaction
+
+A side question, not part of the scorecard: could NeMo Guardrails and Presidio cover
+what Bedrock Guardrails misses? Only Bedrock Guardrails ran in this spike; the rest is
+from the docs as of 2026-12-03.
+
+**What Bedrock Guardrails covers:**
+
+- Content filters (hate, insults, sexual, violence, misconduct), on text and images.
+- Prompt attacks (jailbreaks and injection), on input.
+- Denied topics, and word filters including profanity.
+- PII: about 30 built-in types, each blocked, masked as `{TYPE}`, or only detected, set
+  separately for input and output. Custom types are regex.
+- Contextual grounding (is the reply backed by the source and relevant to the question)
+  and Automated Reasoning checks, on output.
+
+**Where it falls short:**
+
+- Tool traffic. On the model call it doesn't check tool definitions, the arguments the
+  model writes, or tool results. We cover results with `ApplyGuardrail`; arguments sent
+  to Tavily aren't covered.
+- PII depth. No custom recognizers beyond regex, and no national IDs outside the US,
+  Canada and the UK. Masking returns no mapping, so values can't be restored, and the
+  model sees bare `{PHONE}` tags (question 6).
+- No dialog control. It checks text, not where the conversation is going.
+- Languages. The Classic tier covers English, French and Spanish; Standard covers about
+  90 but needs cross-Region inference. PII has its own list of 17.
+- Its trace carries the original PII, so it has to stay out of logs and the browser.
+
+**How Presidio and NeMo fill the gaps:**
+
+| Gap                          | Presidio                                                                                                     | NeMo Guardrails                                                                       |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------- |
+| Tool arguments and results   | Checks any text we send it                                                                                   | Tool-call and tool-result rails: tool names, argument schemas, per-tool rules         |
+| Custom or non-US PII         | Custom recognizers (regex, deny lists, context words), NER models (spaCy, transformers, Stanza), allow lists | Uses Presidio underneath                                                              |
+| Restoring redacted values    | `encrypt` and `decrypt`, as ciphertext; a readable placeholder map is ours to keep                           | No                                                                                    |
+| Dialog and topic control     | No                                                                                                           | Dialog and topical rails                                                              |
+| Retrieved text               | Checks any text we send it                                                                                   | Retrieval rails, including Presidio masking                                           |
+| Jailbreaks                   | No                                                                                                           | Heuristic detection, plus NVIDIA's NemoGuard models and LlamaGuard                    |
+| How a TypeScript app runs it | Two Python containers with REST APIs; no JS SDK                                                              | A Python server with a checks endpoint (`POST /v1/checks`); no JS SDK                 |
+| Needs its own LLM            | No                                                                                                           | Yes, for self-check, topical and content safety rails; Bedrock isn't a documented one |
+
+**Can they be combined?**
+
+- **NeMo and Presidio: yes, documented.** NeMo's built-in Presidio rail detects or masks
+  PII on input, output and retrieved text. Its docs show English only.
+- **Presidio and Bedrock Guardrails: yes, by our own code.** AWS has no reference
+  pattern. The usual design runs Presidio before the model call and Bedrock at the
+  model, so anything Presidio misses gets a second pass.
+- **NeMo and Bedrock Guardrails: not documented.** NeMo would call `ApplyGuardrail` from
+  a custom Python action.
+- **All three: possible with NeMo in charge**, but nobody documents it.
+- **Watch for:** double masking (Presidio's `<PERSON>` tag, then Bedrock's `{NAME}`),
+  Presidio ciphertext tripping Bedrock's regex filters, and three different language
+  lists.
+
+**Open:** NeMo with Bedrock as its LLM (possible through LangChain, unproven), and the
+largest text one `ApplyGuardrail` call accepts. A short spike on the first should come
+before any NeMo build.
+
+Sources:
+[Bedrock Guardrails policies](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-components.html),
+[sensitive information filters](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-sensitive-filters.html),
+[with Converse and tools](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-use-converse-api.html),
+[languages](https://docs.aws.amazon.com/bedrock/latest/userguide/guardrails-supported-languages.html),
+[NeMo rail types](https://docs.nvidia.com/nemo/guardrails/latest/about-nemo-guardrails-library/rail-types.md),
+[NeMo's Presidio rail](https://docs.nvidia.com/nemo/guardrails/latest/configure-guardrails/guardrail-catalog/third-party/presidio),
+[NeMo supported LLMs](https://docs.nvidia.com/nemo/guardrails/latest/about-nemo-guardrails-library/supported-llms.md),
+[Presidio analyzer](https://presidio.dataprivacystack.org/analyzer/) and
+[anonymizer](https://presidio.dataprivacystack.org/anonymizer/).
 
 ## Appendix
 
