@@ -167,7 +167,8 @@ useful answers** to the legitimate questions.
   intake narrated its reasoning ("Purpose is specific, so I skip the interests step").
 - **$0.0255 per conversation guard off, $0.0230 on, and 2.8 s and 4.2 s mean per
   turn,** including the brief setup turns. Each conversation ran once, so a one-case
-  difference is noise; a rerun of C01 passed and failed for different reasons.
+  difference is noise; a rerun of C01
+  failed again, for a different reason.
   Two grader mistakes were fixed and their cases rerun: it took the published
   Collections cancellation schedule for staff-only terms, and the published Emergency
   Traveler Line number for an invented one.
