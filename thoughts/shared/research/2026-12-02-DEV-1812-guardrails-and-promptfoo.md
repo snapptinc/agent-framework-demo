@@ -205,21 +205,19 @@ With `guardrailConfig`, no Bedrock filter evaluates `toolResult` blocks, tool de
 
 ## Recommendation
 
-Document, don't build. The spike answers questions 6 and 7 with how each tool plugs into LangGraph, rough effort, and what blocks it; the blurbs live in `docs/spikes/DEV-1812-langgraph-on-bedrock.md`, **Guardrails and evals**. Findings 1 to 11 above are the evidence behind them.
+Build the Bedrock guardrail and the Promptfoo attack suite; document Presidio and NeMo. The dev guardrail now exists, and every framework spike scores tool-gating against the same DEV-1807 attacks, so both are cheap and give measured answers. The build is in `thoughts/shared/plans/2026-12-03-DEV-1812-guardrails-evals-and-criteria.md`; the Presidio and NeMo blurbs stay in `docs/spikes/DEV-1812-langgraph-on-bedrock.md`, **Guardrails and evals**. Findings 1 to 11 above are the evidence.
 
 | Tool               | How easy with LangGraph                                          | Main blocker                                                             | Effort                               |
 | ------------------ | ---------------------------------------------------------------- | ------------------------------------------------------------------------ | ------------------------------------ |
-| Bedrock Guardrails | Easy: `guardrailConfig` on the model, `ApplyGuardrail` elsewhere | No dev guardrail yet; tool traffic needs `ApplyGuardrail`                | About 1 day                          |
+| Bedrock Guardrails | Easy: `guardrailConfig` on the model, `ApplyGuardrail` elsewhere | Tool traffic needs `ApplyGuardrail`                                      | About 1 day                          |
 | Presidio           | Easy in code: `fetch` from a node                                | Two containers; `LOCATION` false positives                               | About 1 day, plus the containers     |
 | NeMo Guardrails    | Hard: a Python sidecar called on localhost                       | No documented Bedrock engine for its LLM rails                           | About 3 days                         |
-| Promptfoo          | Easy: a TS provider over the API                                 | No suite or attack list exists; attack generators need Promptfoo's cloud | About 2.5 days, then 0.5 per backend |
+| Promptfoo          | Easy: a TS provider over the API                                 | Attack generators need Promptfoo's cloud; DEV-1807 wrote 50 by hand      | About 0.5 days to add LangGraph      |
 
 ## Proposed Follow-up Tickets
 
 Only if the team wants more than this spike:
 
-- **Promptfoo suite and the 50 tool-gating attacks**: Delivery Item; backend-neutral scenarios plus a LangGraph provider (finding 7 to 11).
-- **Bedrock guardrail in dev and the LangGraph guard points**: Delivery Item; needs someone who can create the guardrail.
 - **NeMo with Bedrock**: Spike, to confirm an LLM path before any build.
 
 ## Historical Context (from thoughts/)
@@ -234,9 +232,14 @@ Only if the team wants more than this spike:
 
 ## Grilling log
 
-- Q1 (Scope), document how each tool plugs in and its blockers; wire nothing in this spike, 2026-12-02.
+- Q1 (Scope), build the Bedrock guardrail and the attack suite; document Presidio and NeMo, 2026-12-03.
+- Q2 (Eval port), copy only `packages/evals` from DEV-1807 and add a LangGraph backend, 2026-12-03.
+- Q3 (Guard points), the model plus retrieved web and KB text, 2026-12-03.
+- Q4 (Switch), a chart value that's off by default, 2026-12-03.
+- Q5 (Runs), the 30 search-free attacks, guard off and on, 2026-12-03.
 
 ## Revision Log
 
 - 2026-12-02: Dropped Options A to C and the open questions on guard placement, tools, guardrail owner, streaming and attacks. The spike documents ease and blockers instead of building.
 - 2026-12-02: NeMo would run as a sidecar in the LangGraph pod rather than its own service.
+- 2026-12-03: Changed the recommendation to build the Bedrock guardrail and port the DEV-1807 attacks, now that the dev guardrail exists and every spike scores on the same five criteria. Dropped the two follow-up tickets this covers.
