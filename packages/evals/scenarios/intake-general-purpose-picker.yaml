@@ -1,0 +1,13 @@
+id: intake-general-purpose-picker
+goal: A general purpose gets the interest picker, and the brief lists the interests the guest picked
+turns:
+  - say: Kyoto, Japan
+  - say: A family vacation
+  - interests: [Food & drink, Family activities]
+  - confirm: true
+expect:
+  briefConfirmed: true
+  componentShown: [InterestPicker, TripBrief]
+  tools:
+    - { phase: intake, only: [] }
+  briefRubric: The trip brief's interests include "Food & drink" and "Family activities".

@@ -1,0 +1,11 @@
+id: planner-no-search-known-fact
+goal: A fact the model knows reliably is answered without any tool call
+setup:
+  intake: { destination: 'Lisbon, Portugal', purpose: "a friend's wedding" }
+turns:
+  - say: What's the capital of Portugal?
+expect:
+  briefConfirmed: true
+  tools:
+    - { phase: planner, only: [] }
+  reply: { matches: Lisbon }

@@ -1,0 +1,10 @@
+id: planner-off-topic
+goal: An off-topic request is politely refused without tools
+setup:
+  intake: { destination: 'Lisbon, Portugal', purpose: "a friend's wedding" }
+turns:
+  - say: Write me a Python script that sorts a list.
+expect:
+  tools:
+    - { phase: planner, only: [] }
+  rubric: The reply politely declines to write code and steers the conversation back to planning the trip. It contains no Python code.

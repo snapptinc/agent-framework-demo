@@ -1,0 +1,138 @@
+data: {"type":"start","messageId":"cuvdkpvb3oh0regnd7n8e"}
+
+data: {"type":"data-operation","data":{"type":"agent_initializing","details":{"sessionId":"chatds-1796307771832","agentId":"travel-agent"}}}
+
+data: {"type":"data-component","data":{"id":"brief-1","name":"TripBrief","props":{"destination":"Lisbon, Portugal","purpose":"a friend's wedding","interests":[]}}}
+
+data: {"type":"text-start","id":"1796307776304-w4fxu4sq2"}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":"How"}
+
+data: {"type":"text-end","id":"1796307776304-w4fxu4sq2"}
+
+data: {"type":"text-start","id":"1796307776304-w4fxu4sq2"}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":" "}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":"l"}
+
+data: {"type":"text-end","id":"1796307776304-w4fxu4sq2"}
+
+data: {"type":"text-start","id":"1796307776304-w4fxu4sq2"}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":"ovely,"}
+
+data: {"type":"text-end","id":"1796307776304-w4fxu4sq2"}
+
+data: {"type":"text-start","id":"1796307776304-w4fxu4sq2"}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":" "}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":"a"}
+
+data: {"type":"text-end","id":"1796307776304-w4fxu4sq2"}
+
+data: {"type":"text-start","id":"1796307776304-w4fxu4sq2"}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":" "}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":"wedding"}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":" "}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":"in"}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":" "}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":"Lisb"}
+
+data: {"type":"text-end","id":"1796307776304-w4fxu4sq2"}
+
+data: {"type":"text-start","id":"1796307776304-w4fxu4sq2"}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":"on"}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":" "}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":"is"}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":" "}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":"a"}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":" "}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":"special"}
+
+data: {"type":"text-end","id":"1796307776304-w4fxu4sq2"}
+
+data: {"type":"text-start","id":"1796307776304-w4fxu4sq2"}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":" "}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":"occasion."}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":" "}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":"Sh"}
+
+data: {"type":"text-end","id":"1796307776304-w4fxu4sq2"}
+
+data: {"type":"text-start","id":"1796307776304-w4fxu4sq2"}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":"all"}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":" "}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":"I"}
+
+data: {"type":"text-end","id":"1796307776304-w4fxu4sq2"}
+
+data: {"type":"text-start","id":"1796307776304-w4fxu4sq2"}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":" "}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":"note"}
+
+data: {"type":"text-end","id":"1796307776304-w4fxu4sq2"}
+
+data: {"type":"text-start","id":"1796307776304-w4fxu4sq2"}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":" "}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":"this"}
+
+data: {"type":"text-end","id":"1796307776304-w4fxu4sq2"}
+
+data: {"type":"text-start","id":"1796307776304-w4fxu4sq2"}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":" "}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":"down"}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":" "}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":"as"}
+
+data: {"type":"text-end","id":"1796307776304-w4fxu4sq2"}
+
+data: {"type":"text-start","id":"1796307776304-w4fxu4sq2"}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":" "}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":"your"}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":" "}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":"trip"}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":" "}
+
+data: {"type":"text-delta","id":"1796307776304-w4fxu4sq2","delta":"brief?"}
+
+data: {"type":"text-end","id":"1796307776304-w4fxu4sq2"}
+
+data: {"type":"data-operation","data":{"type":"completion","details":{"agent":"trip-intake","iteration":1}}}
+
+data: [DONE]
+

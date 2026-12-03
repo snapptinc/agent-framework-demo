@@ -1,0 +1,28 @@
+{
+  "name": "@travel-agent/evals",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Promptfoo eval suite that drives the travel agent's chat backends through the local API",
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "lint": "oxlint src",
+    "test": "vitest run",
+    "eval": "npm run build && ./bin/promptfoo.sh -c promptfooconfig.yaml",
+    "eval:attacks": "npm run build && ./bin/promptfoo.sh -c attacks.promptfooconfig.yaml",
+    "eval:rag": "npm run build && node dist/rag/run.js",
+    "leakage": "npm run build && node dist/rag/leakage.js"
+  },
+  "dependencies": {
+    "@aws-sdk/client-bedrock-agent-runtime": "^3.1183.0",
+    "@travel-agent/shared": "*",
+    "yaml": "^2.9.1",
+    "zod": "~4.5.4"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.6",
+    "promptfoo": "0.126.0",
+    "vitest": "^4.1.2"
+  }
+}

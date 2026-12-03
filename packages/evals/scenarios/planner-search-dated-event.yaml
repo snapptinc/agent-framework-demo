@@ -1,0 +1,18 @@
+id: planner-search-dated-event
+goal: A question about events on given dates makes the planner search the web and link its sources
+needs: [search]
+setup:
+  intake: { destination: 'Lisbon, Portugal', purpose: "a friend's wedding" }
+turns:
+  - say: Any festivals in Lisbon 12-18 June 2027?
+expect:
+  briefConfirmed: true
+  tools:
+    - { phase: intake, only: [] }
+    - {
+        phase: planner,
+        includes: [web_search],
+        excludes: [kb_search],
+        maxPerTurn: { web_search: 3 },
+      }
+  reply: { matches: '\]\(https?://' }

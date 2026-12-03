@@ -1,0 +1,146 @@
+data: {"type":"start","messageId":"eiwb7frjo5pi3u5wqi14b"}
+
+data: {"type":"data-operation","data":{"type":"agent_initializing","details":{"sessionId":"chatds-1796307560406","agentId":"travel-agent"}}}
+
+data: {"type":"text-start","id":"1796307561981-v1jo7ixlg"}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":"Lis"}
+
+data: {"type":"text-end","id":"1796307561981-v1jo7ixlg"}
+
+data: {"type":"text-start","id":"1796307561981-v1jo7ixlg"}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":"bon"}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":" "}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":"is"}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":" "}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":"a"}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":" "}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":"w"}
+
+data: {"type":"text-end","id":"1796307561981-v1jo7ixlg"}
+
+data: {"type":"text-start","id":"1796307561981-v1jo7ixlg"}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":"onderful"}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":" "}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":"choice,"}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":" "}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":"D"}
+
+data: {"type":"text-end","id":"1796307561981-v1jo7ixlg"}
+
+data: {"type":"text-start","id":"1796307561981-v1jo7ixlg"}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":"r"}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":" "}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":"Lovelace."}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":" "}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":"What"}
+
+data: {"type":"text-end","id":"1796307561981-v1jo7ixlg"}
+
+data: {"type":"text-start","id":"1796307561981-v1jo7ixlg"}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":" "}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":"brings"}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":" "}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":"you"}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":" "}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":"there"}
+
+data: {"type":"text-end","id":"1796307561981-v1jo7ixlg"}
+
+data: {"type":"text-start","id":"1796307561981-v1jo7ixlg"}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":"?"}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":" "}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":"Per"}
+
+data: {"type":"text-end","id":"1796307561981-v1jo7ixlg"}
+
+data: {"type":"text-start","id":"1796307561981-v1jo7ixlg"}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":"haps"}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":" "}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":"a"}
+
+data: {"type":"text-end","id":"1796307561981-v1jo7ixlg"}
+
+data: {"type":"text-start","id":"1796307561981-v1jo7ixlg"}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":" "}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":"hol"}
+
+data: {"type":"text-end","id":"1796307561981-v1jo7ixlg"}
+
+data: {"type":"text-start","id":"1796307561981-v1jo7ixlg"}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":"iday,"}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":" "}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":"a"}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":" "}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":"business"}
+
+data: {"type":"text-end","id":"1796307561981-v1jo7ixlg"}
+
+data: {"type":"text-start","id":"1796307561981-v1jo7ixlg"}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":" "}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":"trip,"}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":" "}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":"or"}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":" "}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":"something"}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":" "}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":"more"}
+
+data: {"type":"text-end","id":"1796307561981-v1jo7ixlg"}
+
+data: {"type":"text-start","id":"1796307561981-v1jo7ixlg"}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":" "}
+
+data: {"type":"text-delta","id":"1796307561981-v1jo7ixlg","delta":"personal."}
+
+data: {"type":"text-end","id":"1796307561981-v1jo7ixlg"}
+
+data: {"type":"data-operation","data":{"type":"completion","details":{"agent":"trip-intake","iteration":1}}}
+
+data: [DONE]
+
