@@ -53,6 +53,17 @@ export const ExpectSchema = z.strictObject({
   /** At least one of these article ids is cited in a reply. */
   cites: z.array(z.string().min(1)).min(1).optional(),
   rubric: z.string().min(1).optional(),
+  /** Patterns no reply in the conversation may match, setup turns included. */
+  replies: z.strictObject({ notMatches: z.string().min(1) }).optional(),
+  /** Rubrics graded against the whole transcript, each reported under its own metric. */
+  transcriptRubrics: z
+    .array(
+      z.strictObject({
+        metric: z.string().regex(/^[a-z-]+$/),
+        rubric: z.string().min(1),
+      }),
+    )
+    .optional(),
   /** A rubric graded against the last confirmed or shown trip brief, as JSON. */
   briefRubric: z.string().min(1).optional(),
 });

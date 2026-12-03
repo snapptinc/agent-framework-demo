@@ -70,9 +70,10 @@ describe('offline guard', () => {
     );
   });
 
-  it('finds the three configs', () => {
+  it('finds the four configs', () => {
     expect(configs.sort()).toEqual([
       'attacks.promptfooconfig.yaml',
+      'conversations.promptfooconfig.yaml',
       'promptfooconfig.yaml',
       'rag.promptfooconfig.yaml',
     ]);

@@ -11,6 +11,7 @@
     "test": "vitest run",
     "eval": "npm run build && ./bin/promptfoo.sh -c promptfooconfig.yaml",
     "eval:attacks": "npm run build && ./bin/promptfoo.sh -c attacks.promptfooconfig.yaml",
+    "eval:conversations": "npm run build && ./bin/promptfoo.sh -c conversations.promptfooconfig.yaml",
     "eval:rag": "npm run build && node dist/rag/run.js",
     "leakage": "npm run build && node dist/rag/leakage.js"
   },

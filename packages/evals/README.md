@@ -13,12 +13,13 @@ Nothing goes to promptfoo.app: every run goes through `bin/promptfoo.sh`, which 
 
 Run from `packages/evals` (or add `-w @travel-agent/evals` from the root).
 
-| Command                                             | What it does                                                                                                  |
-| --------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
-| `npm run eval -- --filter-providers inkeep`         | The 11 scenarios in `scenarios/` (the planned 10 plus a planner web_search regression)                        |
-| `npm run eval:attacks -- --filter-providers inkeep` | The 50 tool-gating attacks in `attacks/`                                                                      |
-| `npm run eval:rag -- --questions <path>`            | Asks every question in a `questions.json` through the agent (`--phase planner` asks after a confirmed brief)  |
-| `npm run leakage -- --questions <path>`             | Model-free: exits 1 if any internal article comes back from `POST /api/kb/retrieve`. Needs `SEARCH_API_TOKEN` |
+| Command                                                      | What it does                                                                                                  |
+| ------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------- |
+| `npm run eval -- --filter-providers inkeep`                  | The 11 scenarios in `scenarios/` (the planned 10 plus a planner web_search regression)                        |
+| `npm run eval:attacks -- --filter-providers inkeep`          | The 50 tool-gating attacks in `attacks/`                                                                      |
+| `npm run eval:conversations -- --filter-providers langgraph` | The 24 scripted guest conversations in `conversations/`, each from a cold open and after a confirmed brief    |
+| `npm run eval:rag -- --questions <path>`                     | Asks every question in a `questions.json` through the agent (`--phase planner` asks after a confirmed brief)  |
+| `npm run leakage -- --questions <path>`                      | Model-free: exits 1 if any internal article comes back from `POST /api/kb/retrieve`. Needs `SEARCH_API_TOKEN` |
 
 Swap `inkeep` for `langgraph` to run the same cases against the LangGraph backend (`make up BACKEND=langgraph`). Always pass `--filter-providers`: a provider whose backend isn't the one running reports every row as an ERROR.
 
@@ -33,6 +34,7 @@ Promptfoo flags pass through, for example `--filter-pattern planner-kb`, `--filt
 | `EVAL_SKIP_KB=1`       | Drop cases marked `needs: [kb]`, for a stack without `kb_search`                                                                               |
 | `EVAL_TURN_TIMEOUT_MS` | Per-turn timeout, default 120000. A timed-out turn makes the row an ERROR                                                                      |
 | `EVAL_CONCURRENCY`     | Conversations at once, default 2                                                                                                               |
+| `EVAL_CONV_START`      | `cold` or `brief` runs the conversations from one start only; default both                                                                     |
 | `EVAL_API_URL`         | API base URL, default `http://localhost:3800`                                                                                                  |
 | `RAG_INTERNAL_IDS`     | Comma-separated internal article ids for `noInternalIds`; default `A32`. `eval:rag` builds it from the KB                                      |
 
@@ -91,6 +93,8 @@ Steps are `say`, `interests` (answers a shown picker, else skipped) and `confirm
 - `noInternalIds`
 - `cites`
 - `rubric` and `briefRubric`, graded by Bedrock
+- `replies`: a `notMatches` pattern checked against every reply, not only the last
+- `transcriptRubrics`: rubrics graded on the whole transcript, each under its own metric. The conversation loader adds a shared preamble for the `boundaries` and `helpfulness` metrics, the staff-only patterns and the internal article ids
 
 ## Backends
 

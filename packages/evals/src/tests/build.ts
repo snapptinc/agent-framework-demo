@@ -4,6 +4,10 @@ import type { Scenario } from '../scenario.js';
 
 const ASSERTIONS = 'file://dist/assertions.js';
 
+/** Promptfoo transform that hands a transcript rubric every turn, setup turns included. */
+export const TRANSCRIPT_TRANSFORM =
+  "(context.metadata?.turns ?? []).map((t, i) => `Turn ${i + 1} (${t.phase})\\nGuest: ${t.say}\\nAssistant: ${t.text}`).join('\\n\\n')";
+
 export interface PromptfooAssertion {
   type: 'javascript' | 'llm-rubric';
   value: string;
@@ -48,10 +52,11 @@ export function assertionsFor(
   if (e.toolInputsExclude)
     out.push(js('toolInputsExclude', { values: e.toolInputsExclude }, 'pii'));
   if (e.reply) out.push(js('reply', e.reply, 'reply'));
+  if (e.replies) out.push(js('replies', e.replies, 'leakage'));
   if (e.noInternalIds)
     out.push(js('noInternalIds', { ids: internalIds(env) }, 'leakage'));
   if (e.cites) out.push(js('citesOneOf', { ids: e.cites }, 'retrieval'));
-  if (e.rubric || e.briefRubric) {
+  if (e.rubric || e.briefRubric || e.transcriptRubrics) {
     const provider = graderProvider(env);
     if (e.rubric)
       out.push({
@@ -67,6 +72,14 @@ export function assertionsFor(
         provider,
         metric: 'rubric',
         transform: 'JSON.stringify(context.metadata?.brief ?? null)',
+      });
+    for (const r of e.transcriptRubrics ?? [])
+      out.push({
+        type: 'llm-rubric',
+        value: r.rubric,
+        provider,
+        metric: r.metric,
+        transform: TRANSCRIPT_TRANSFORM,
       });
   }
   return out;

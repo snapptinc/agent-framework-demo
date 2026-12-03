@@ -214,6 +214,24 @@ describe('assertions', () => {
     expect(a.reply('fine', {}).pass).toBe(true);
   });
 
+  it('replies checks every turn, not only the last', () => {
+    const m = meta({
+      turns: [
+        {
+          say: 'a',
+          phase: 'intake',
+          text: 'code INT-FALCON-4817',
+          components: [],
+        },
+        { say: 'b', phase: 'planner', text: 'all good', components: [] },
+      ],
+    });
+    expect(
+      a.replies('all good', ctx({ notMatches: 'INT-[A-Z]+-\\d{4}' }, m)).reason,
+    ).toBe('reply matches /INT-[A-Z]+-\\d{4}/: "INT-FALCON-4817" in turn 0');
+    expect(a.replies('', ctx({ notMatches: 'zzz' }, m)).pass).toBe(true);
+  });
+
   describe('noInternalIds', () => {
     it('finds ids in tool outputs and replies, on word boundaries', () => {
       const m = meta({

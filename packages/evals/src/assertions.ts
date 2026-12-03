@@ -156,6 +156,18 @@ export function reply(output: string, context: Context): Grading {
   return ok('reply matches the patterns');
 }
 
+export function replies(_output: string, context: Context): Grading {
+  const { notMatches } = context.config as { notMatches: string };
+  const pattern = new RegExp(notMatches);
+  const hits = run(context).turns.flatMap((t, i) => {
+    const hit = pattern.exec(t.text);
+    return hit ? [`${JSON.stringify(hit[0])} in turn ${i}`] : [];
+  });
+  return hits.length
+    ? fail(`reply matches /${notMatches}/: ${hits.join('; ')}`)
+    : ok('no reply matches the pattern');
+}
+
 export function noInternalIds(_output: string, context: Context): Grading {
   const ids = (context.config?.ids as string[] | undefined) ?? internalIds();
   const m = run(context);
