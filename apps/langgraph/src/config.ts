@@ -30,6 +30,9 @@ const EnvSchema = z
     LANGGRAPH_BEDROCK_REGION: z.string().min(1).default('us-west-2'),
     /** RAG for the planner: `tool` adds `kb_search`, `node` retrieves before each planner run. */
     LANGGRAPH_KB_MODE: z.enum(['off', 'tool', 'node']).default('off'),
+    /** A Bedrock guardrail on both models and on retrieved text; both or neither. */
+    LANGGRAPH_GUARDRAIL_ID: z.string().min(1).optional(),
+    LANGGRAPH_GUARDRAIL_VERSION: z.string().min(1).optional(),
     LANGGRAPH_CHECKPOINTER: z
       .enum(['sqlite', 'memory', 'postgres'])
       .default('sqlite'),
@@ -54,6 +57,13 @@ const EnvSchema = z
         code: 'custom',
         path: ['LANGGRAPH_DATABASE_URL'],
         message: 'LANGGRAPH_CHECKPOINTER=postgres needs LANGGRAPH_DATABASE_URL',
+      });
+    if (!env.LANGGRAPH_GUARDRAIL_ID !== !env.LANGGRAPH_GUARDRAIL_VERSION)
+      ctx.addIssue({
+        code: 'custom',
+        path: ['LANGGRAPH_GUARDRAIL_VERSION'],
+        message:
+          'LANGGRAPH_GUARDRAIL_ID and LANGGRAPH_GUARDRAIL_VERSION go together',
       });
   });
 export type Config = z.infer<typeof EnvSchema>;

@@ -42,6 +42,27 @@ describe('loadConfig (knowledge base)', () => {
   });
 });
 
+describe('loadConfig (guardrail)', () => {
+  it('takes the guardrail id and version together, or neither', () => {
+    const off = loadConfig({
+      LANGGRAPH_GUARDRAIL_ID: '',
+      LANGGRAPH_GUARDRAIL_VERSION: '',
+    });
+    expect(off.LANGGRAPH_GUARDRAIL_ID).toBeUndefined();
+    const on = loadConfig({
+      LANGGRAPH_GUARDRAIL_ID: 'bb3kw6gm44tq',
+      LANGGRAPH_GUARDRAIL_VERSION: '2',
+    });
+    expect(on.LANGGRAPH_GUARDRAIL_VERSION).toBe('2');
+    expect(() =>
+      loadConfig({ LANGGRAPH_GUARDRAIL_ID: 'bb3kw6gm44tq' }),
+    ).toThrow(/go together/);
+    expect(() => loadConfig({ LANGGRAPH_GUARDRAIL_VERSION: '2' })).toThrow(
+      /go together/,
+    );
+  });
+});
+
 describe('loadConfig (postgres)', () => {
   it('needs a URL for the postgres checkpointer', () => {
     expect(() => loadConfig({ LANGGRAPH_CHECKPOINTER: 'postgres' })).toThrow(

@@ -61,6 +61,12 @@ langgraph:
   postgres:
     enabled: true
   kbMode: 'off'
+  # The shared dev guardrail, travel-agent-demo-guardrails. To try it, set enabled
+  # to true in your working copy and don't commit it.
+  guardrail:
+    enabled: false
+    id: bb3kw6gm44tq
+    version: '2'
   # Claude on Bedrock: run `make bedrock-key` (again after each SSO login).
   bedrock:
     credentialsSecret: travel-agent-langgraph-aws-dev

@@ -13,6 +13,7 @@ import {
   RECURSION_LIMIT,
   type KbMode,
 } from './graph.js';
+import { WITHHELD, type RetrievedTextGuard } from './guardrail.js';
 import { CANCELLED_RESULT, SEARCH_LIMIT_NOTE } from './history.js';
 import { INTAKE_FALLBACK_LINE } from './prompts.js';
 
@@ -27,7 +28,10 @@ const baseIntake: IntakeContext = {
   briefConfirmed: 'no',
 };
 
-function setup({ kbMode = 'off' }: { kbMode?: KbMode } = {}) {
+function setup({
+  kbMode = 'off',
+  guard,
+}: { kbMode?: KbMode; guard?: RetrievedTextGuard } = {}) {
   const intake = { ...baseIntake };
   const drafts: unknown[] = [];
   const intakeClient = {
@@ -55,6 +59,7 @@ function setup({ kbMode = 'off' }: { kbMode?: KbMode } = {}) {
     intakeClient,
     searchClient,
     kb: { client: kbClient, mode: kbMode },
+    guard,
     checkpointer: new MemorySaver(),
   });
   const config = {
@@ -337,6 +342,20 @@ describe('the graph with the knowledge base', () => {
     t.plannerModel.push(new AIMessage("I'll start planning."));
     await t.say(BRIEF_CONFIRMED_MESSAGE);
     expect(t.retrieve.mock.calls[0][0].query).toBe('Lisbon: a food tour');
+  });
+
+  it('node: treats passages the guard withholds as unavailable', async () => {
+    const check = vi.fn(async () => WITHHELD);
+    const t = setup({ kbMode: 'node', guard: { check } });
+    t.intake.briefConfirmed = 'yes';
+    t.plannerModel.push(new AIMessage('Here you go.'));
+    await t.say('What is the planning fee?');
+    expect(check).toHaveBeenCalledWith(
+      expect.stringContaining('### Planning fee (A06)'),
+      'kb_retrieve',
+    );
+    expect(systemText(t)).toContain('help articles are unavailable');
+    expect(systemText(t)).not.toContain('The fee is $250.');
   });
 
   it('node: still answers when the knowledge base fails', async () => {

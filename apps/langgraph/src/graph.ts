@@ -58,7 +58,16 @@ import {
   plannerPrompt,
   type KbPrompt,
 } from './prompts.js';
-import { KB_MAX_RESULTS, kbSearchTool } from './tools/kbSearch.js';
+import {
+  BLOCKED_GUEST_MESSAGE,
+  WITHHELD,
+  type RetrievedTextGuard,
+} from './guardrail.js';
+import {
+  formatPassages,
+  KB_MAX_RESULTS,
+  kbSearchTool,
+} from './tools/kbSearch.js';
 import { webSearchTool } from './tools/webSearch.js';
 import {
   PRESENT_BRIEF,
@@ -95,7 +104,7 @@ export const GraphState = Annotation.Root({
     reducer: (current, update) => ({ ...current, ...update }),
     default: () => ({}),
   }),
-  /** Help articles retrieved for this run (`node` mode only); `null` when the lookup failed. */
+  /** Help articles retrieved for this run (`node` mode only); `null` when the lookup failed or the guard withheld it. */
   kbPassages: Annotation<KbPassage[] | null>({
     reducer: (_, next) => next,
     default: () => null,
@@ -120,6 +129,8 @@ export interface GraphDeps {
   searchClient: SearchClient;
   /** RAG for the planner; off when absent. */
   kb?: { client: KbClient; mode: KbMode };
+  /** Checks retrieved web and KB text before the planner reads it; off when absent. */
+  guard?: RetrievedTextGuard;
   checkpointer: BaseCheckpointSaver;
 }
 
@@ -210,18 +221,39 @@ export function answerText(
   return `The guest answered in their own words: ${guestWords(answer)}`;
 }
 
+/**
+ * The reply to add to state. When the model guardrail blocked the call, the
+ * guest's last message is also swapped for a placeholder: Converse checks the
+ * whole history on every call, so keeping it would block every later turn.
+ */
+function withBlockedRemoved(
+  messages: readonly BaseMessage[],
+  response: BaseMessage,
+): BaseMessage[] {
+  const meta = response.response_metadata as { finish_reason?: string };
+  if (meta?.finish_reason !== 'guardrail_intervened') return [response];
+  const guest = messages.findLast((m) => HumanMessage.isInstance(m));
+  return guest?.id
+    ? [
+        new HumanMessage({ id: guest.id, content: BLOCKED_GUEST_MESSAGE }),
+        response,
+      ]
+    : [response];
+}
+
 export function buildGraph({
   models,
   intakeClient,
   searchClient,
   kb,
+  guard,
   checkpointer,
 }: GraphDeps) {
-  const webSearch = webSearchTool(searchClient);
+  const webSearch = webSearchTool(searchClient, guard);
   const kbMode = kb?.mode ?? 'off';
   const lookups =
     kb && kbMode === 'tool'
-      ? [webSearch, kbSearchTool(kb.client)]
+      ? [webSearch, kbSearchTool(kb.client, guard)]
       : [webSearch];
   const lookupNames = new Set<string>(lookups.map((t) => t.name));
   const intakeModel = models.intake.bindTools!(
@@ -244,7 +276,7 @@ export function buildGraph({
       new SystemMessage(intakePrompt(state.intake!)),
       ...repairHistory(state.messages),
     ]);
-    return { messages: [response] };
+    return { messages: withBlockedRemoved(state.messages, response) };
   }
 
   async function prepareWidget(state: State, config: RunnableConfig) {
@@ -313,13 +345,18 @@ export function buildGraph({
         query: kbQuery(state.messages, state.intake!),
         maxResults: KB_MAX_RESULTS,
       });
+      const withheld =
+        !!guard &&
+        passages.length > 0 &&
+        (await guard.check(formatPassages(passages), 'kb_retrieve')) ===
+          WITHHELD;
       config.writer?.({
         type: KB_SEARCH_EVENT_TYPE,
         mode: 'node',
         state: 'done',
-        documentIds: passages.map((p) => p.documentId),
+        documentIds: withheld ? [] : passages.map((p) => p.documentId),
       });
-      return { kbPassages: passages };
+      return { kbPassages: withheld ? null : passages };
     } catch (err) {
       console.warn(
         `kb retrieve failed: ${err instanceof Error ? err.name : 'error'}`,
@@ -357,7 +394,7 @@ export function buildGraph({
       new SystemMessage(plannerPrompt(state.intake!, kbPrompt(state))),
       ...(capped ? toolCallsAsText(history, SEARCH_LIMIT_NOTE) : history),
     ]);
-    return { messages: [response] };
+    return { messages: withBlockedRemoved(state.messages, response) };
   }
 
   const wantsTool = (state: State, names: Set<string>) =>

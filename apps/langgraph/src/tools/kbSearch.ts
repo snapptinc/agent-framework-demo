@@ -7,6 +7,7 @@ import {
 } from '@travel-agent/shared';
 import { z } from 'zod';
 import type { KbClient } from '../apiClient.js';
+import { WITHHELD, type RetrievedTextGuard } from '../guardrail.js';
 
 export const KB_UNAVAILABLE =
   "Our help articles are unavailable right now. Don't guess agency policies or fees; offer to pass the question to the Concierge Desk.";
@@ -29,9 +30,10 @@ export function formatPassages(passages: readonly KbPassage[]): string {
 /**
  * The agency's help articles through the Nest API, which applies the guest
  * filter. Emits one `kb-search` custom event when done. Never throws: a
- * failure returns `KB_UNAVAILABLE` and the turn carries on.
+ * failure returns `KB_UNAVAILABLE` and the turn carries on. With a guard,
+ * passages it withholds never reach the model.
  */
-export function kbSearchTool(client: KbClient) {
+export function kbSearchTool(client: KbClient, guard?: RetrievedTextGuard) {
   return tool(
     async ({ query }, config): Promise<[string, KbArtifact]> => {
       const writer = (config as LangGraphRunnableConfig | undefined)?.writer;
@@ -40,14 +42,20 @@ export function kbSearchTool(client: KbClient) {
           query,
           maxResults: KB_MAX_RESULTS,
         });
-        const documentIds = passages.map((p) => p.documentId);
+        const text = formatPassages(passages);
+        const content =
+          guard && passages.length
+            ? await guard.check(text, 'kb_search')
+            : text;
+        const documentIds =
+          content === WITHHELD ? [] : passages.map((p) => p.documentId);
         writer?.({
           type: KB_SEARCH_EVENT_TYPE,
           mode: 'tool',
           state: 'done',
           documentIds,
         });
-        return [formatPassages(passages), { kb: { query, documentIds } }];
+        return [content, { kb: { query, documentIds } }];
       } catch (err) {
         console.warn(
           `kb_search failed: ${err instanceof Error ? err.name : 'error'}`,

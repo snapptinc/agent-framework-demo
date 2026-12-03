@@ -23,17 +23,31 @@ export function thinkingFor(model: string) {
 /**
  * The intake and planning models: Claude on Bedrock Converse. Converse has no
  * `disable_parallel_tool_use`, so `prepareWidget` answers any extra widget call.
+ * With a guardrail configured, Bedrock checks each call's input and output and
+ * returns its canned message, with stop reason `guardrail_intervened`, on a block.
+ * Its trace stays off: `@langchain/aws` copies it into the message's
+ * `response_metadata`, which streams to the browser with the unmasked text.
  */
 export function buildModels(
   config: Config,
   options: { client?: BedrockRuntimeClient; tracer?: Tracer } = {},
 ): Models {
+  const guardrail =
+    config.LANGGRAPH_GUARDRAIL_ID && config.LANGGRAPH_GUARDRAIL_VERSION
+      ? {
+          guardrailConfig: {
+            guardrailIdentifier: config.LANGGRAPH_GUARDRAIL_ID,
+            guardrailVersion: config.LANGGRAPH_GUARDRAIL_VERSION,
+          },
+        }
+      : {};
   const model = (name: string): BaseChatModel =>
     new ChatBedrockConverse({
       model: name,
       region: config.LANGGRAPH_BEDROCK_REGION,
       maxTokens: 4096,
       additionalModelRequestFields: { thinking: thinkingFor(name) },
+      ...guardrail,
       ...(options.client ? { client: options.client } : {}),
       callbacks: [new LlmUsageSpans(name, options.tracer)],
     });

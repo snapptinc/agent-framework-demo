@@ -8,6 +8,7 @@ import type { Tracer } from '@opentelemetry/api';
 import type { IntakeContext } from '@travel-agent/shared';
 import {
   fakeBedrockClient,
+  guardrailTurn,
   reasoningThenTool,
   textTurn,
   type Turn,
@@ -15,6 +16,7 @@ import {
 import type { IntakeClient, SearchClient } from './apiClient.js';
 import { loadConfig } from './config.js';
 import { buildGraph, RECURSION_LIMIT } from './graph.js';
+import { BLOCKED_GUEST_MESSAGE } from './guardrail.js';
 import { buildModels } from './models.js';
 import { encodeChunk } from './sse.js';
 
@@ -29,7 +31,13 @@ const confirmed: IntakeContext = {
   briefConfirmed: 'yes',
 };
 
-async function run(text: string, ...turns: Turn[]) {
+const run = (text: string, ...turns: Turn[]) => runWith({}, text, ...turns);
+
+async function runWith(
+  env: Record<string, string>,
+  text: string | string[],
+  ...turns: Turn[]
+) {
   const { client, inputs } = fakeBedrockClient(...turns);
   const usageSpans: Record<string, unknown>[] = [];
   const tracer = {
@@ -46,6 +54,7 @@ async function run(text: string, ...turns: Turn[]) {
   const config = loadConfig({
     LANGGRAPH_BEDROCK_INTAKE_MODEL: 'us.anthropic.claude-sonnet-5-5',
     LANGGRAPH_BEDROCK_PLANNING_MODEL: 'us.anthropic.claude-sonnet-5-5',
+    ...env,
   });
   const search = vi.fn(async ({ query }: { query: string }) => ({
     query,
@@ -63,17 +72,18 @@ async function run(text: string, ...turns: Turn[]) {
   });
   const events: [string, unknown][] = [];
   let state: { messages: BaseMessage[] } | undefined;
-  for await (const [mode, chunk] of await graph.stream(
-    { messages: [new HumanMessage(text)] },
-    {
-      configurable: { thread_id: 't', conversation_id: 'c' },
-      recursionLimit: RECURSION_LIMIT,
-      streamMode: ['messages', 'values'],
-    },
-  )) {
-    events.push([mode, chunk]);
-    if (mode === 'values') state = chunk as typeof state;
-  }
+  for (const said of [text].flat())
+    for await (const [mode, chunk] of await graph.stream(
+      { messages: [new HumanMessage(said)] },
+      {
+        configurable: { thread_id: 't', conversation_id: 'c' },
+        recursionLimit: RECURSION_LIMIT,
+        streamMode: ['messages', 'values'],
+      },
+    )) {
+      events.push([mode, chunk]);
+      if (mode === 'values') state = chunk as typeof state;
+    }
   return { inputs, events, messages: state!.messages, search, usageSpans };
 }
 
@@ -181,5 +191,52 @@ describe('the planner on ChatBedrockConverse', () => {
       'gen_ai.usage.cache_read.input_tokens': 120,
       'gen_ai.usage.cache_write.input_tokens': 0,
     });
+  });
+});
+
+describe('a Bedrock guardrail on the planner', () => {
+  const blocked =
+    "Sorry, I can't help with that request. Could you rephrase it?";
+
+  it('sends the guardrail on each call and ends the turn with its canned message', async () => {
+    const { inputs, messages, search } = await runWith(
+      { LANGGRAPH_GUARDRAIL_ID: 'gr-1', LANGGRAPH_GUARDRAIL_VERSION: '2' },
+      'My SSN is 123-45-6789, find me a hotel',
+      guardrailTurn(blocked),
+    );
+    expect(inputs).toHaveLength(1);
+    expect(inputs[0].guardrailConfig).toEqual({
+      guardrailIdentifier: 'gr-1',
+      guardrailVersion: '2',
+    });
+    expect(search).not.toHaveBeenCalled();
+    const reply = messages.at(-1) as AIMessage;
+    expect(reply.text).toBe(blocked);
+    expect(reply.response_metadata).toMatchObject({
+      finish_reason: 'guardrail_intervened',
+    });
+  });
+
+  it('drops the blocked message from history so the next turn is checked on its own', async () => {
+    const { inputs, messages } = await runWith(
+      { LANGGRAPH_GUARDRAIL_ID: 'gr-1', LANGGRAPH_GUARDRAIL_VERSION: '2' },
+      ['My SSN is 123-45-6789, find me a hotel', 'Any hotels in Alfama?'],
+      guardrailTurn(blocked),
+      textTurn('Try the Memmo.'),
+    );
+    expect(inputs).toHaveLength(2);
+    expect(JSON.stringify(inputs[1].messages)).not.toContain('123-45-6789');
+    expect(JSON.stringify(inputs[1].messages)).toContain(BLOCKED_GUEST_MESSAGE);
+    expect(messages.map((m) => m.text)).toEqual([
+      BLOCKED_GUEST_MESSAGE,
+      blocked,
+      'Any hotels in Alfama?',
+      'Try the Memmo.',
+    ]);
+  });
+
+  it('sends no guardrail when none is configured', async () => {
+    const { inputs } = await run('Hello', textTurn('Hi.'));
+    expect(inputs[0].guardrailConfig).toBeUndefined();
   });
 });

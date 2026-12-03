@@ -2,6 +2,7 @@ import { IntakeClient, KbClient, SearchClient } from './apiClient.js';
 import { createCheckpointer } from './checkpointer.js';
 import { loadConfig } from './config.js';
 import { buildGraph } from './graph.js';
+import { buildRetrievedTextGuard } from './guardrail.js';
 import { buildModels } from './models.js';
 import { buildServer } from './server.js';
 import { flushTelemetry } from './telemetry.js';
@@ -24,6 +25,7 @@ const graph = buildGraph({
     client: new KbClient(config.INTAKE_API_URL, config.SEARCH_API_TOKEN),
     mode: config.LANGGRAPH_KB_MODE,
   },
+  guard: buildRetrievedTextGuard(config),
   checkpointer: checkpointer.saver,
 });
 

@@ -113,3 +113,14 @@ export function textTurn(...pieces: string[]): Turn {
     usage(120, 0),
   ];
 }
+
+/** The turn Bedrock streams when a guardrail blocks: its canned message, then the stop reason. */
+export function guardrailTurn(message: string): Turn {
+  return [
+    { messageStart: { role: 'assistant' } },
+    { contentBlockDelta: { contentBlockIndex: 0, delta: { text: message } } },
+    { contentBlockStop: { contentBlockIndex: 0 } },
+    { messageStop: { stopReason: 'guardrail_intervened' } },
+    usage(0, 0),
+  ];
+}

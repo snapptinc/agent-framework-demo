@@ -27,6 +27,12 @@
 {{- $_ := set $env "LANGGRAPH_DATABASE_SSL_DISABLED" "true" -}}
 {{- end -}}
 {{- $_ := set $env "LANGGRAPH_KB_MODE" .Values.langgraph.kbMode -}}
+{{- with .Values.langgraph.guardrail -}}
+{{- if .enabled -}}
+{{- $_ := set $env "LANGGRAPH_GUARDRAIL_ID" (required "langgraph.guardrail.id is required when the guardrail is enabled" .id) -}}
+{{- $_ := set $env "LANGGRAPH_GUARDRAIL_VERSION" (required "langgraph.guardrail.version is required when the guardrail is enabled" .version | toString) -}}
+{{- end -}}
+{{- end -}}
 {{- with .Values.langgraph.bedrock -}}
 {{- $_ := set $env "LANGGRAPH_BEDROCK_REGION" .region -}}
 {{- /* Overrides the key from existingSecret's envFrom: the pod holds no Anthropic key. */ -}}

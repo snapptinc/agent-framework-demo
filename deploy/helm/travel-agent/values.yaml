@@ -327,6 +327,12 @@ langgraph:
   # Help articles for the planner: off, tool (a kb_search tool) or node (retrieved
   # before each planner run). Needs api.kb.knowledgeBaseId.
   kbMode: 'off'
+  # A Bedrock guardrail on both models and on retrieved web and KB text. Off by
+  # default; version is a published version number, not DRAFT.
+  guardrail:
+    enabled: false
+    id: ''
+    version: ''
   # Bedrock access. ANTHROPIC_API_KEY is always blanked in the pod. credentialsSecret
   # names a Secret holding either LANGGRAPH_BEDROCK_API_KEY (a short-term Bedrock API
   # key) or AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY / AWS_SESSION_TOKEN; without

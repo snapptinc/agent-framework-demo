@@ -80,7 +80,7 @@ ${UNBREAKABLE_RULES}`;
 
 /**
  * How the planner gets help articles: as a tool, or retrieved before it runs.
- * In node mode, `passages: null` means the retrieval failed.
+ * In node mode, `passages: null` means the retrieval failed or the guard withheld it.
  */
 export type KbPrompt =
   { mode: 'tool' } | { mode: 'node'; passages: readonly KbPassage[] | null };

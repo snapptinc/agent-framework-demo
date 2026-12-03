@@ -1,5 +1,6 @@
 import { ToolMessage } from '@langchain/core/messages';
 import { SearchClient } from '../apiClient.js';
+import { WITHHELD, type RetrievedTextGuard } from '../guardrail.js';
 import { SEARCH_UNAVAILABLE, webSearchTool } from './webSearch.js';
 
 const response = {
@@ -10,9 +11,14 @@ const response = {
   ],
 };
 
-function call(fetchFn: typeof fetch, writer = vi.fn()) {
+function call(
+  fetchFn: typeof fetch,
+  writer = vi.fn(),
+  guard?: RetrievedTextGuard,
+) {
   const search = webSearchTool(
     new SearchClient('http://api:3000', 'search-token', fetchFn),
+    guard,
   );
   return {
     writer,
@@ -30,6 +36,34 @@ function call(fetchFn: typeof fetch, writer = vi.fn()) {
 }
 
 describe('web_search', () => {
+  it('passes the results through the guard and keeps what it allows', async () => {
+    const check = vi.fn(async (text: string) => text);
+    const { run } = call(
+      vi.fn(async () => Response.json(response)) as unknown as typeof fetch,
+      vi.fn(),
+      { check },
+    );
+    const message = await run();
+    expect(check).toHaveBeenCalledExactlyOnceWith(
+      JSON.stringify(response),
+      'web_search',
+    );
+    expect(JSON.parse(message.content as string)).toEqual(response);
+  });
+
+  it('sends neither the results nor their sources on when the guard withholds them', async () => {
+    const { run } = call(
+      vi.fn(async () => Response.json(response)) as unknown as typeof fetch,
+      vi.fn(),
+      { check: async () => WITHHELD },
+    );
+    const message = await run();
+    expect(message.content).toBe(WITHHELD);
+    expect(message.artifact).toEqual({
+      search: { query: 'Lisbon events June 2027' },
+    });
+  });
+
   it('announces the search, then returns results with sources as the artifact', async () => {
     const fetchFn = vi.fn(async () => Response.json(response));
     const { run, writer } = call(fetchFn as unknown as typeof fetch);

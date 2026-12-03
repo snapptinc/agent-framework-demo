@@ -57,4 +57,24 @@ describe('buildModels', () => {
       thinking: { type: 'disabled' },
     });
   });
+
+  it('passes the guardrail to both models only when one is configured', () => {
+    const params = (m: unknown) =>
+      (m as ChatBedrockConverse).invocationParams({} as never);
+    const off = buildModels(loadConfig({}), { client });
+    expect(params(off.planner).guardrailConfig).toBeUndefined();
+    const on = buildModels(
+      loadConfig({
+        LANGGRAPH_GUARDRAIL_ID: 'bb3kw6gm44tq',
+        LANGGRAPH_GUARDRAIL_VERSION: '2',
+      }),
+      { client },
+    );
+    const expected = {
+      guardrailIdentifier: 'bb3kw6gm44tq',
+      guardrailVersion: '2',
+    };
+    expect(params(on.intake).guardrailConfig).toEqual(expected);
+    expect(params(on.planner).guardrailConfig).toEqual(expected);
+  });
 });
