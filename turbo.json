@@ -36,7 +36,10 @@
         "VITE_*",
         "OTEL_*",
         "ANTHROPIC_OPEN_TELEMETRY*",
-        "TAVILY_PROJECT_PREFIX"
+        "TAVILY_PROJECT_PREFIX",
+        "BEDROCK_*",
+        "KB_*",
+        "AWS_*"
       ]
     }
   }
