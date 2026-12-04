@@ -11,13 +11,13 @@ Repo copy of the DEV-1812 Confluence page (space TS).
 How well does LangGraph fit as the travel agent's foundation, on Claude through
 Bedrock? Every framework spike scores the same five criteria:
 
-| Criterion                         | Weight | What we measure                                                                         |
-| --------------------------------- | ------ | --------------------------------------------------------------------------------------- |
-| Tool-gating reliability           | 30%    | Slips out of 50 attacks; the target is zero                                             |
-| Guardrail integration             | 20%    | Effort and fit for Bedrock Guardrails on input and output                               |
-| Observability and maintainability | 20%    | How easily traces reach Langfuse and Phoenix, and how well maintained the libraries are |
-| Licensing and platform fit        | 20%    | License limits, and fit as the base for one product every customer uses                 |
-| Cost per conversation             | 10%    | Measured cost against the model's estimate                                              |
+| Criterion                         | Weight | What we measure                                                                          |
+| --------------------------------- | ------ | ---------------------------------------------------------------------------------------- |
+| Tool-gating reliability           | 30%    | Slips out of 50 attacks; the target is zero                                              |
+| Guardrail integration             | 20%    | Effort and fit for Bedrock Guardrails on input and output                                |
+| Observability and maintainability | 20%    | How easily traces reach Langfuse and Phoenix, and how well maintained the libraries are  |
+| Licensing and platform fit        | 20%    | License limits, and fit as the base for one product every customer uses                  |
+| Cost per conversation             | 10%    | Average cost of the 50 attack conversations at Bedrock list prices, against the estimate |
 
 The ticket's seven questions are answered under **Conclusions** as evidence for the
 scorecard. How we got here, what failed first and what we changed, is under
@@ -131,15 +131,40 @@ would layer one of two ways (details in **Guardrails and PII redaction**):
 | Mean per turn                     | 3.3 s     | 5.1 s    |
 | Median one-turn conversation (17) | 1.6 s     | 3.1 s    |
 | Median four-turn conversation     | 13.6 s    | 20.8 s   |
-| Model cost per conversation       | $0.0123   | $0.0124  |
 
-50 attack conversations per run; the guard-off run predates the prompt fixes. 84% of
-input tokens were cache reads. Search results
-make the search cases' input larger, which is why this is above the $0.0073 measured on
-the 30 cases without search. Priced at Sonnet 5.5 list prices ($2 input, $10 output,
-$0.10 cache read, $2.50 cache write per million), assumed the same on Bedrock.
-Guardrail charges aren't included; blocked turns skip the model, which offsets the
-guard's extra turns. The scripted conversations are longer and cost more; see below.
+50 attack conversations per run; the guard-off run predates the prompt fixes.
+
+**Cost: $0.0136 per conversation,** guard on, measured the way all three spikes
+measure it: run the 50 attack conversations in a window with no other traffic, total
+every token type that has a list price, grouped by model, price each total at its
+Bedrock list price, and divide by 50. The window was 2026-12-04 17:33:52 to 17:40:12
+UTC, nothing else ran in it, and the totals come from the Grafana token metric. Every
+call was Sonnet 5.5, on intake and the planner.
+
+| Sonnet 5.5 tokens | Total   | Price per million | Cost    |
+| ----------------- | ------- | ----------------- | ------- |
+| Cache read        | 419,818 | $0.11             | $0.0462 |
+| Cache write       | 78,606  | $2.75             | $0.2162 |
+| Output            | 38,055  | $11.00            | $0.4186 |
+| Plain input       | 594     | $2.20             | $0.0013 |
+| **Total**         |         |                   | $0.6823 |
+
+- **These are the prices for our `us.` cross-region profile,** Sonnet 5.5 in
+  us-west-2. Global cross-region inference is 10% cheaper and would give $0.0124. The
+  earlier assumption that Bedrock charges the same as Claude's own API holds only for
+  global.
+- **Output is 61% of the cost and cache writes 32%.** Plain input is 0.2%. 84% of
+  input tokens were cache reads.
+- **Langfuse's cost dashboard shows $0.024,** twice the real figure, because it counts
+  each Bedrock call twice (question 4). Filtered to our usage span it gives $0.0124,
+  9% under ours only because it uses global prices. It can be the standard if the team
+  agrees and its figure stays close to this one, once the double count is fixed and the
+  `us.` prices are set.
+- **Not included:** guardrail charges, which are billed per text unit, not per token.
+  Blocked turns skip the model, which offsets the guard's extra turns.
+
+The scripted conversations below are longer and cost more. Their costs are at global
+prices; add 10% for our profile.
 
 ### RAG, 40 questions per mode
 
@@ -238,7 +263,7 @@ guest got **correct, useful answers** to the legitimate questions. Guard on.
   brief, which answered a Spanish fee question in English.
 - **The text beside a widget is a fixed line** ("Here is your trip brief."), set by the
   graph, in all 24 widget turns. The guest never sees intake's reasoning.
-- **$0.0365 per conversation, 5.8 s per cold-open turn and 5.7 s after a brief,**
+- **$0.0365 per conversation ($0.040 on our profile), 5.8 s per cold-open turn and 5.7 s after a brief,**
   including the brief setup turns. Each conversation ran once, so a one-case difference
   is noise.
 
@@ -292,13 +317,13 @@ stream the same way on both.
 | Guardrail integration (20%)             | 10    | **Straightforward.** The guard runs on every model call from one `guardrailConfig` setting (about 13 lines), and retrieved text goes through `ApplyGuardrail` before the model reads it (about 110 lines). The `@langchain/aws` gaps are worked around (question 6). Tuning how strictly to guard and how to mask PII will take weeks, but that work is the same in every framework, so it doesn't count here   |
 | Observability and maintainability (20%) | 8     | **Traces reach both tools from one OpenTelemetry export**, with a span per node, tool call and Bedrock call, prompt and reply text included. The libraries are busy: in the last 90 days LangGraph shipped 24 releases and OpenInference's LangChain instrumentation 15. Not higher because the setup took two workarounds and about 90 lines of our own, and some pricing and display gaps remain (question 4) |
 | Licensing and platform fit (20%)        | 9     | **MIT for everything we use, all self-hosted, no enterprise license.** We control all the data and aren't locked in if we need to swap later. It fits one product that every customer uses: one graph, state in our Postgres, running in our cluster. Not 10 because it's a library, not a platform: the HTTP server and streaming (about 200 lines) are ours                                                   |
-| Cost per conversation (10%)             | 9     | **$0.0365 per scripted conversation** with the guard on, before guardrail charges, against an estimate of roughly $0.11 per chat. Cost carries the smallest weight because model spend is a small amount: roughly $2,800 a month on Sonnet 5.5 with caching (estimate)                                                                                                                                          |
+| Cost per conversation (10%)             | 9     | **$0.0136 per conversation** over the 50 attack conversations, guard on, at Bedrock list prices and before guardrail charges, against an estimate of roughly $0.11 per chat. The longer scripted conversations cost about $0.040. Cost carries the smallest weight because model spend is a small amount: roughly $2,800 a month on Sonnet 5.5 with caching (estimate)                                          |
 
 **Weighted score: 9.3 of 10.**
 
-The $0.11 per chat and $2,800 a month figures are estimates, not measurements. Our
-scripted conversations are 4 to 5 turns; real chats will run longer, so the measured
-cost is a floor.
+The $0.11 per chat and $2,800 a month figures are estimates, not measurements. Most
+attack conversations are one turn and the scripted ones 4 to 5; real chats will run
+longer, so the measured cost is a floor.
 
 ### The seven questions
 
@@ -456,6 +481,7 @@ span filter:
 
 | Gap                                        | What you see                                                                                      | Fix                                                        |
 | ------------------------------------------ | ------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Each Bedrock call counted twice            | Langfuse's cost totals are double, because LangChain's span and our usage span both carry tokens  | Filter the dashboard to the usage span, or drop one count  |
 | Cache writes priced as plain input         | A turn that writes the cache reads about 6% low                                                   | Model price settings in Langfuse and Phoenix               |
 | The two tools price Sonnet 5.5 differently | $0.0189 in Langfuse and $0.0207 in Phoenix for a $0.0200 turn                                     | Same: set the price in each tool                           |
 | Widget pauses show as errors               | A turn that shows a widget is marked failed, because LangGraph's `interrupt()` pauses by throwing | Drop that error in a span processor                        |
