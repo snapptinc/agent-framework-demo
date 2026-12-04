@@ -30,14 +30,39 @@
     "typescript": "~6.0.2"
   },
   "overrides": {
-    "@inkeep/agents-core": "0.80.4",
-    "@inkeep/agents-manage-ui": "0.80.4",
+    "@inkeep/agents-core": "0.81.0",
+    "@inkeep/agents-manage-ui": {
+      ".": "0.81.0",
+      "pino-51ec28aa490c8dec": "npm:pino@10.1.1",
+      "@opentelemetry/core-29cf7235c9cfd0b7": "npm:@opentelemetry/core@2.8.0",
+      "@opentelemetry/core-b1ef70366512aa03": "npm:@opentelemetry/core@2.8.0"
+    },
     "@inkeep/agents-sdk": {
-      "zod": "~4.5.4"
+      "zod": "~4.6.6"
     },
     "@inkeep/agents-cli": {
-      "zod": "~4.5.4"
+      "zod": "~4.6.6"
     },
-    "react-dom": "^19.3.1"
+    "react-dom": "^19.3.1",
+    "axios@<1.20.0": "1.20.0",
+    "protobufjs@>=8.0.0 <8.8.0": "8.8.0",
+    "@opentelemetry/core@>=2.0.0 <2.8.0": "2.8.0",
+    "@opentelemetry/propagator-jaeger@<2.9.0": "2.9.0",
+    "@opentelemetry/instrumentation-http@<0.222.0": "0.222.0",
+    "@opentelemetry/instrumentation-cassandra-driver@<0.66.0": "0.66.0",
+    "@opentelemetry/instrumentation-knex@<0.65.0": "0.65.0",
+    "@opentelemetry/instrumentation-mongoose@<0.67.0": "0.67.0",
+    "@opentelemetry/instrumentation-mysql@<0.67.0": "0.67.0",
+    "@opentelemetry/instrumentation-mysql2@<0.67.0": "0.67.0",
+    "@opentelemetry/instrumentation-oracledb@<0.46.0": "0.46.0",
+    "@opentelemetry/instrumentation-pg@<0.73.0": "0.73.0",
+    "@opentelemetry/instrumentation-tedious@<0.40.0": "0.40.0",
+    "@ai-sdk/provider-utils@<4.0.20": "4.0.20",
+    "pino@<10.1.1": "10.1.1",
+    "undici@<7.30.2": "7.30.2",
+    "uuid@<11.1.1": "11.1.1",
+    "raw-body@<4.0.0": "4.0.0",
+    "openai@<7.5.0": "7.5.0",
+    "yargs@<18.1.0": "18.1.0"
   }
 }
