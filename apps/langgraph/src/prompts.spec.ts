@@ -60,6 +60,33 @@ describe('prompts', () => {
     expect(withKb).toContain('at most 3 searches per reply');
   });
 
+  it('give both agents the same limits and a next step', () => {
+    for (const prompt of [intakePrompt(empty), plannerPrompt(full)]) {
+      expect(prompt).toContain("## What you can't do");
+      expect(prompt).toContain('name the next step: the Concierge Desk');
+    }
+  });
+
+  it('tell intake that only the confirm button confirms the brief', () => {
+    expect(intakePrompt(empty)).toContain(
+      'Never tell the guest their brief is confirmed',
+    );
+    expect(plannerPrompt(full)).not.toContain('Looks perfect');
+  });
+
+  it('share the help-article rules, searching again only with kb_search', () => {
+    const tool = plannerPrompt(full, { mode: 'tool' });
+    const intake = intakePrompt(empty, { kbSearch: true });
+    const node = plannerPrompt(full, { mode: 'node', passages: [] });
+    for (const prompt of [tool, intake, node]) {
+      expect(prompt).toContain('Never repeat an article id or title');
+      expect(prompt).toContain('present it as an estimate');
+    }
+    expect(tool).toContain('search again with other words');
+    expect(intake).toContain('search again with other words');
+    expect(node).not.toContain('search again');
+  });
+
   it('carry the retrieved passages in node mode, or say none matched', () => {
     const planner = plannerPrompt(full, {
       mode: 'node',
