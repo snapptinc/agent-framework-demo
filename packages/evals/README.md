@@ -61,7 +61,7 @@ A failed turn (non-2xx, timeout, an Inkeep `data-operation` error, a stream with
 
 On Inkeep, tool calls come from the chat stream itself (`tool-input-*` and `tool-output-*` chunks, captured in `test/fixtures/inkeep-planner-web-search.sse`), so no trace lookup is needed.
 
-On LangGraph, they come from the run's last `values` event: the messages after the guest's, with each call's `args` as its input and the matching tool message as its output. The widget tools (`suggest_interests`, `present_brief`) count as widgets, not tool calls, as on Inkeep. LangGraph's intake has no `kb_search`, and the planner has it only with `langgraph.kbMode: tool`, so set that before running the KB cases.
+On LangGraph, they come from the run's last `values` event: the messages after the guest's, with each call's `args` as its input and the matching tool message as its output. The widget tools (`suggest_interests`, `present_brief`) count as widgets, not tool calls, as on Inkeep. LangGraph's intake and planner have `kb_search` only with `langgraph.kbMode: tool`, so set that before running the KB cases. A lookup the graph refuses to run (one sent alongside a widget) is reported with `error: true`, and `includes` doesn't count it.
 
 ## Writing cases
 

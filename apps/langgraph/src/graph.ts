@@ -5,12 +5,15 @@
  * that pause the graph with `interrupt()` until the guest answers.
  *
  *   START → loadIntake ─┬→ intakeAgent → prepareWidget → awaitGuest → loadIntake
- *                       │     └→ END         └→ intakeAgent (invalid widget)
+ *                       │   ⇅ └→ END      └→ intakeAgent (invalid widget)
+ *                       │  [intakeSearch]
  *                       └→ [retrieve] → planner ⇄ search
  *                                         └→ END
  *
- * `retrieve` runs only with `LANGGRAPH_KB_MODE=node`; with `tool`, `kb_search`
- * joins `web_search` in the search node.
+ * `retrieve` runs only with `LANGGRAPH_KB_MODE=node`. With `tool`, `kb_search`
+ * joins `web_search` in the search node, and intake gets it too (through
+ * `intakeSearch`) so a guest's questions about our policies are answered
+ * before the brief is confirmed.
  */
 import type { BaseChatModel } from '@langchain/core/language_models/chat_models';
 import {
@@ -54,6 +57,7 @@ import {
 import {
   INTAKE_FALLBACK_LINE,
   MAX_SEARCHES_PER_REPLY,
+  WIDGET_LINES,
   intakePrompt,
   plannerPrompt,
   type KbPrompt,
@@ -80,6 +84,8 @@ import {
 export const NOT_SHOWN =
   'Not shown: a detail is missing. Ask the guest for it instead of guessing.';
 const ONE_AT_A_TIME = 'Not shown: only one widget can be shown at a time.';
+const NOT_WITH_WIDGET =
+  'Not run: a lookup cannot share a message with a widget. Search first, then show it.';
 /** After this many "Not shown" results in a row, the intake stops trying. */
 export const MAX_INVALID_WIDGETS = 2;
 
@@ -222,6 +228,67 @@ export function answerText(
 }
 
 /**
+ * Replaces the text of a reply that shows a widget with its fixed line. The
+ * guest sees this text, and the model sometimes explains its intake step
+ * there ("Purpose is specific, so I skip the interests step") despite the
+ * prompt; reasoning blocks and tool calls are kept as they are.
+ */
+export function withWidgetLine(
+  response: BaseMessage,
+  history: readonly BaseMessage[],
+): BaseMessage {
+  if (!AIMessage.isInstance(response)) return response;
+  const widget = response.tool_calls?.find((c) => WIDGET_TOOLS.has(c.name));
+  if (!widget) return response;
+  const line =
+    widget.name !== PRESENT_BRIEF
+      ? WIDGET_LINES.interests
+      : briefShown(history)
+        ? WIDGET_LINES.updatedBrief
+        : WIDGET_LINES.brief;
+  let content: AIMessage['content'] = line;
+  if (typeof response.content !== 'string') {
+    const kept = response.content.filter((b) => b.type !== 'text');
+    const at = kept.findIndex((b) => !/reasoning|thinking/.test(b.type));
+    const i = at === -1 ? kept.length : at;
+    content = [
+      ...kept.slice(0, i),
+      { type: 'text', text: line },
+      ...kept.slice(i),
+    ];
+  }
+  return new AIMessage({
+    id: response.id,
+    content,
+    name: response.name,
+    additional_kwargs: response.additional_kwargs,
+    response_metadata: response.response_metadata,
+    tool_calls: response.tool_calls,
+    invalid_tool_calls: response.invalid_tool_calls,
+    usage_metadata: response.usage_metadata,
+  });
+}
+
+/** Whether a brief was actually shown earlier (not refused as invalid). */
+function briefShown(history: readonly BaseMessage[]): boolean {
+  const ids = new Set(
+    history.flatMap((m) =>
+      AIMessage.isInstance(m)
+        ? (m.tool_calls ?? [])
+            .filter((c) => c.name === PRESENT_BRIEF && c.id)
+            .map((c) => c.id!)
+        : [],
+    ),
+  );
+  return history.some(
+    (m) =>
+      ToolMessage.isInstance(m) &&
+      ids.has(m.tool_call_id) &&
+      !textOf(m.content).startsWith(WIDGET_NOT_SHOWN_PREFIX),
+  );
+}
+
+/**
  * The reply to add to state. When the model guardrail blocked the call, the
  * guest's last message is also swapped for a placeholder: Converse checks the
  * whole history on every call, so keeping it would block every later turn.
@@ -256,10 +323,16 @@ export function buildGraph({
       ? [webSearch, kbSearchTool(kb.client, guard)]
       : [webSearch];
   const lookupNames = new Set<string>(lookups.map((t) => t.name));
+  const intakeLookups = lookups.filter((t) => t.name !== webSearch.name);
+  const intakeLookupNames = new Set<string>(intakeLookups.map((t) => t.name));
+  const widgetTools = [suggestInterests, presentBrief];
   const intakeModel = models.intake.bindTools!(
-    [suggestInterests, presentBrief],
+    [...widgetTools, ...intakeLookups],
     CACHE as never,
   );
+  const intakeModelCapped = intakeLookups.length
+    ? models.intake.bindTools!(widgetTools, CACHE as never)
+    : intakeModel;
 
   async function loadIntake(_: State, config: RunnableConfig) {
     return { intake: await intakeClient.context(conversationIdOf(config)) };
@@ -272,24 +345,45 @@ export function buildGraph({
     ).length;
     if (recent >= MAX_INVALID_WIDGETS)
       return { messages: [new AIMessage(INTAKE_FALLBACK_LINE)] };
-    const response = await intakeModel.invoke([
-      new SystemMessage(intakePrompt(state.intake!)),
+    const lookupsSoFar = sinceGuest(state.messages).filter(
+      (m) => ToolMessage.isInstance(m) && intakeLookupNames.has(m.name ?? ''),
+    ).length;
+    const model =
+      lookupsSoFar >= MAX_SEARCHES_PER_REPLY ? intakeModelCapped : intakeModel;
+    const response = await model.invoke([
+      new SystemMessage(
+        intakePrompt(state.intake!, { kbSearch: intakeLookups.length > 0 }),
+      ),
       ...repairHistory(state.messages),
     ]);
-    return { messages: withBlockedRemoved(state.messages, response) };
+    return {
+      messages: withBlockedRemoved(
+        state.messages,
+        withWidgetLine(response, state.messages),
+      ),
+    };
   }
 
   async function prepareWidget(state: State, config: RunnableConfig) {
     const ai = lastAi(state.messages)!;
-    const [call, ...rest] = (ai.tool_calls ?? []).filter((c) => c.id);
-    const others = rest.map(
-      (c) =>
-        new ToolMessage({
-          tool_call_id: c.id!,
-          name: c.name,
-          content: ONE_AT_A_TIME,
-        }),
-    );
+    const calls = (ai.tool_calls ?? []).filter((c) => c.id);
+    const call = calls.find((c) => WIDGET_TOOLS.has(c.name)) ?? calls[0];
+    const others = calls
+      .filter((c) => c !== call)
+      .map((c) =>
+        WIDGET_TOOLS.has(c.name)
+          ? new ToolMessage({
+              tool_call_id: c.id!,
+              name: c.name,
+              content: ONE_AT_A_TIME,
+            })
+          : new ToolMessage({
+              tool_call_id: c.id!,
+              name: c.name,
+              content: NOT_WITH_WIDGET,
+              status: 'error',
+            }),
+      );
     const widget = call && widgetFor(call.name, call.args);
     if (!call || !widget) {
       return {
@@ -412,6 +506,7 @@ export function buildGraph({
     .addNode('retrieve', retrieve)
     .addNode('planner', planner)
     .addNode('search', new ToolNode(lookups))
+    .addNode('intakeSearch', new ToolNode(intakeLookups))
     .addEdge(START, 'loadIntake')
     .addConditionalEdges(
       'loadIntake',
@@ -421,9 +516,15 @@ export function buildGraph({
     .addEdge('retrieve', 'planner')
     .addConditionalEdges(
       'intakeAgent',
-      (s) => (wantsTool(s, WIDGET_TOOLS) ? 'prepareWidget' : END),
-      ['prepareWidget', END],
+      (s) =>
+        wantsTool(s, WIDGET_TOOLS)
+          ? 'prepareWidget'
+          : wantsTool(s, intakeLookupNames)
+            ? 'intakeSearch'
+            : END,
+      ['prepareWidget', 'intakeSearch', END],
     )
+    .addEdge('intakeSearch', 'intakeAgent')
     .addConditionalEdges(
       'prepareWidget',
       (s) => (pendingWidgetCall(s.messages) ? 'awaitGuest' : 'intakeAgent'),

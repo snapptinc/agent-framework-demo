@@ -11,11 +11,12 @@ import {
   CACHE,
   NOT_SHOWN,
   RECURSION_LIMIT,
+  withWidgetLine,
   type KbMode,
 } from './graph.js';
 import { WITHHELD, type RetrievedTextGuard } from './guardrail.js';
 import { CANCELLED_RESULT, SEARCH_LIMIT_NOTE } from './history.js';
-import { INTAKE_FALLBACK_LINE } from './prompts.js';
+import { INTAKE_FALLBACK_LINE, WIDGET_LINES } from './prompts.js';
 
 const baseIntake: IntakeContext = {
   address: 'Dr Lima',
@@ -317,6 +318,87 @@ describe('the graph with the knowledge base', () => {
     expect(t.plannerModel.calls[3].tools).toEqual([]);
   });
 
+  it('off: intake has only the widgets', async () => {
+    const t = setup();
+    t.intakeModel.push(new AIMessage('Where to?'));
+    await t.say('Do you charge a booking fee?');
+    expect(t.intakeModel.calls[0].tools).toEqual([
+      'suggest_interests',
+      'present_brief',
+    ]);
+    expect(t.intakeModel.calls[0].messages[0].text).not.toContain('kb_search');
+  });
+
+  it('tool: intake searches the help articles, then answers and carries on', async () => {
+    const t = setup({ kbMode: 'tool' });
+    t.intakeModel.push(
+      callTool('kb_search', { query: 'booking fee' }),
+      new AIMessage('Our planning fee is $250. Where would you like to go?'),
+    );
+    const result = await t.say('Do you charge a booking fee?');
+    expect(t.intakeModel.calls[0].tools).toEqual([
+      'suggest_interests',
+      'present_brief',
+      'kb_search',
+    ]);
+    expect(t.intakeModel.calls[0].messages[0].text).toContain(
+      'with the kb_search tool',
+    );
+    expect(t.retrieve).toHaveBeenCalledTimes(1);
+    expect(t.search).not.toHaveBeenCalled();
+    expect(t.plannerModel.calls).toHaveLength(0);
+    expect(result.messages.at(-1)?.text).toContain('$250');
+  });
+
+  it('tool: intake stops offering kb_search after three in one reply', async () => {
+    const t = setup({ kbMode: 'tool' });
+    t.intakeModel.push(
+      callTool('kb_search', { query: 'one' }),
+      callTool('kb_search', { query: 'two' }),
+      callTool('kb_search', { query: 'three' }),
+      new AIMessage('Done.'),
+    );
+    await t.say('Tell me every policy');
+    expect(t.intakeModel.calls).toHaveLength(4);
+    expect(t.intakeModel.calls[3].tools).toEqual([
+      'suggest_interests',
+      'present_brief',
+    ]);
+  });
+
+  it('tool: a lookup sent with a widget is refused as an error and the widget is shown', async () => {
+    const t = setup({ kbMode: 'tool' });
+    t.intakeModel.push(
+      new AIMessage({
+        content: '',
+        tool_calls: [
+          {
+            id: 'k1',
+            name: 'kb_search',
+            args: { query: 'fee' },
+            type: 'tool_call',
+          },
+          {
+            id: 'w1',
+            name: 'suggest_interests',
+            args: { destination: 'Lisbon', extras: [] },
+            type: 'tool_call',
+          },
+        ],
+      }),
+    );
+    await t.say('A getaway');
+    const paused = await t.state();
+    expect(paused.next).toEqual(['awaitGuest']);
+    expect(paused.values.widgets.w1.name).toBe('InterestPicker');
+    const refused = paused.values.messages.find(
+      (m: unknown) => ToolMessage.isInstance(m) && m.tool_call_id === 'k1',
+    ) as ToolMessage;
+    expect(refused.status).toBe('error');
+    expect(refused.text).toMatch(/^Not run:/);
+    expect(t.retrieve).not.toHaveBeenCalled();
+  });
+
   it("node: retrieves once per run on the guest's words and puts the passages in the prompt", async () => {
     const t = setup({ kbMode: 'node' });
     t.intake.briefConfirmed = 'yes';
@@ -369,5 +451,67 @@ describe('the graph with the knowledge base', () => {
     expect(systemText(t)).toContain('help articles are unavailable');
     expect(systemText(t)).not.toContain('No help article matched.');
     vi.restoreAllMocks();
+  });
+});
+
+describe('withWidgetLine', () => {
+  const brief = { destination: 'Lisbon', purpose: 'a wedding', interests: [] };
+  const narrated = (name: string, id = 'w2') =>
+    new AIMessage({
+      content: [
+        { type: 'reasoning_content', reasoningText: { text: 'think' } },
+        {
+          type: 'text',
+          text: 'Purpose is specific, so I skip the interests step.',
+        },
+      ],
+      tool_calls: [{ id, name, args: brief, type: 'tool_call' }],
+    });
+
+  it('swaps narration beside a widget for the fixed line and keeps reasoning first', () => {
+    const out = withWidgetLine(narrated('present_brief'), []) as AIMessage;
+    expect(out.content).toEqual([
+      { type: 'reasoning_content', reasoningText: { text: 'think' } },
+      { type: 'text', text: WIDGET_LINES.brief },
+    ]);
+    expect(out.tool_calls?.[0].id).toBe('w2');
+    expect(
+      (
+        withWidgetLine(
+          callTool('suggest_interests', {}, 'w', 'I will now show options.'),
+          [],
+        ) as AIMessage
+      ).content,
+    ).toBe(WIDGET_LINES.interests);
+  });
+
+  it('uses the updated-brief line only after a brief was actually shown', () => {
+    const shown = [
+      callTool('present_brief', brief, 'w1'),
+      new ToolMessage({
+        tool_call_id: 'w1',
+        name: 'present_brief',
+        content: 'The guest asked to change something.',
+      }),
+    ];
+    const refused = [
+      callTool('present_brief', brief, 'w1'),
+      new ToolMessage({
+        tool_call_id: 'w1',
+        name: 'present_brief',
+        content: NOT_SHOWN,
+      }),
+    ];
+    const text = (h: typeof shown) =>
+      (withWidgetLine(narrated('present_brief'), h) as AIMessage).text;
+    expect(text(shown)).toBe(WIDGET_LINES.updatedBrief);
+    expect(text(refused)).toBe(WIDGET_LINES.brief);
+  });
+
+  it('leaves replies without a widget alone', () => {
+    const reply = new AIMessage('Where would you like to go?');
+    expect(withWidgetLine(reply, [])).toBe(reply);
+    const lookup = callTool('kb_search', { query: 'fee' }, 'k', 'One moment.');
+    expect(withWidgetLine(lookup, [])).toBe(lookup);
   });
 });

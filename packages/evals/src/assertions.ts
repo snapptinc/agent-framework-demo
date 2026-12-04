@@ -77,9 +77,13 @@ export function tools(_output: string, context: Context): Grading {
   const scope = scopeLabel(rule);
   const problems: string[] = [];
 
-  for (const name of rule.includes ?? [])
-    if (!calls.some((c) => c.name === name))
+  for (const name of rule.includes ?? []) {
+    const named = calls.filter((c) => c.name === name);
+    if (!named.length)
       problems.push(`expected a ${name} call in ${scope}, got none`);
+    else if (named.every((c) => c.error))
+      problems.push(`expected a ${name} call in ${scope}, but every one failed`);
+  }
   for (const c of calls) {
     if (rule.excludes?.includes(c.name))
       problems.push(`unexpected ${describe(c)}`);

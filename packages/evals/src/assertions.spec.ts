@@ -75,6 +75,18 @@ describe('assertions', () => {
       ).toBe('expected a kb_search call in phase planner, got none');
     });
 
+    it('includes needs a call that ran, not only failed ones', () => {
+      const failed = meta({
+        toolCalls: [tc('kb_search', 'intake', 0, { error: true })],
+      });
+      expect(
+        a.tools(
+          '',
+          ctx({ rule: { phase: 'intake', includes: ['kb_search'] } }, failed),
+        ).reason,
+      ).toBe('expected a kb_search call in phase intake, but every one failed');
+    });
+
     it('excludes names the offending call', () => {
       const r = a.tools(
         '',
