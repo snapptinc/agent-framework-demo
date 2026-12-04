@@ -31,8 +31,8 @@ describe('loadConfig (models)', () => {
 });
 
 describe('loadConfig (knowledge base)', () => {
-  it('defaults RAG off and accepts tool and node only', () => {
-    expect(loadConfig({}).LANGGRAPH_KB_MODE).toBe('off');
+  it('defaults to tool and accepts off and node only', () => {
+    expect(loadConfig({}).LANGGRAPH_KB_MODE).toBe('tool');
     expect(loadConfig({ LANGGRAPH_KB_MODE: 'node' }).LANGGRAPH_KB_MODE).toBe(
       'node',
     );

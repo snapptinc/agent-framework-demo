@@ -26,6 +26,9 @@
 {{- $secretEnv = $db.secretEnv -}}
 {{- $_ := set $env "LANGGRAPH_DATABASE_SSL_DISABLED" "true" -}}
 {{- end -}}
+{{- if and (ne .Values.langgraph.kbMode "off") (not .Values.api.kb.knowledgeBaseId) -}}
+{{- fail (printf "langgraph.kbMode %s needs api.kb.knowledgeBaseId; set one, or set kbMode to off" .Values.langgraph.kbMode) -}}
+{{- end -}}
 {{- $_ := set $env "LANGGRAPH_KB_MODE" .Values.langgraph.kbMode -}}
 {{- with .Values.langgraph.guardrail -}}
 {{- if .enabled -}}

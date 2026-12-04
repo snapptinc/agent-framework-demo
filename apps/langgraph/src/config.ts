@@ -28,8 +28,12 @@ const EnvSchema = z
       .min(1)
       .default('us.anthropic.claude-sonnet-5-5'),
     LANGGRAPH_BEDROCK_REGION: z.string().min(1).default('us-west-2'),
-    /** RAG for the planner: `tool` adds `kb_search`, `node` retrieves before each planner run. */
-    LANGGRAPH_KB_MODE: z.enum(['off', 'tool', 'node']).default('off'),
+    /**
+     * Help articles: `tool` gives intake and the planner `kb_search`; `node`
+     * retrieves before each planner run, and `off` has none. `off` and `node`
+     * are kept for comparisons.
+     */
+    LANGGRAPH_KB_MODE: z.enum(['off', 'tool', 'node']).default('tool'),
     /** A Bedrock guardrail on both models and on retrieved text; both or neither. */
     LANGGRAPH_GUARDRAIL_ID: z.string().min(1).optional(),
     LANGGRAPH_GUARDRAIL_VERSION: z.string().min(1).optional(),

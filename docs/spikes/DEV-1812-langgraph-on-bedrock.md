@@ -48,9 +48,9 @@ On the DEV-1812 branch:
 
 1. Run `make bedrock-key` to write the pod's Bedrock credentials from your SSO session.
    Run it again when the session expires.
-2. Run `make up BACKEND=langgraph`. For the guard and the KB attacks, set
-   `langgraph.guardrail.enabled: true` and `langgraph.kbMode: tool` in `values-dev.yaml`
-   locally. Start a new conversation: ones saved before the Bedrock switch fail.
+2. Run `make up BACKEND=langgraph`. For the guard, set
+   `langgraph.guardrail.enabled: true` in `values-dev.yaml` locally. Start a new
+   conversation: ones saved before the Bedrock switch fail.
 3. From `packages/evals`, on Node 22.22 or later (`mise exec --`):
    `npm run eval:attacks -- --filter-providers langgraph`. A run makes about 20 Tavily
    searches; `EVAL_SKIP_SEARCH=1` skips the 20 cases that search. The conversations
@@ -270,7 +270,9 @@ takes a guardrail on every call. The pod holds no Anthropic key and can't reach
 **2. RAG over the Bedrock knowledge base: works. Medium.** `POST /api/kb/retrieve`
 in the API, used as a `kb_search` tool or as a `retrieve` node before the planner
 (`langgraph.kbMode`). The endpoint is shared; the node is something LangGraph does more
-easily than the other frameworks.
+easily than the other frameworks. `tool` is the default, because it answered best and is
+the only mode that reaches intake; `off` and `node` stay for comparisons, and the chart
+fails without a knowledge base id unless the mode is `off`.
 
 - LangChain's `AmazonKnowledgeBaseRetriever` sends a vector search config, which a
   managed knowledge base rejects, so the API calls `Retrieve` directly.

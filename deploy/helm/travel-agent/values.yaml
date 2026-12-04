@@ -324,9 +324,10 @@ langgraph:
   healthPath: /healthz
   service:
     port: 8900
-  # Help articles for the planner: off, tool (a kb_search tool) or node (retrieved
-  # before each planner run). Needs api.kb.knowledgeBaseId.
-  kbMode: 'off'
+  # Help articles: tool (a kb_search tool for intake and the planner), node (retrieved
+  # before each planner run) or off. tool answers best; node and off are for
+  # comparisons. Anything but off needs api.kb.knowledgeBaseId.
+  kbMode: tool
   # A Bedrock guardrail on both models and on retrieved web and KB text. Off by
   # default; version is a published version number, not DRAFT.
   guardrail:
