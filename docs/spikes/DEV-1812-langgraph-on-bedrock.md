@@ -264,6 +264,10 @@ stream the same way on both.
 - **Haiku skips widgets.** In 11 of 57 scripted setups (about 1 in 5) it asked in text ("Shall I show
   you your trip brief?") instead of calling the widget, so the brief never appeared and
   the case stopped before its real question. Sonnet showed it every time.
+- **That's the model's choice, not our interface.** All 11 came right after the guest gave
+  a purpose. The traces show both widget tools offered on each call and a plain-text reply
+  with no tool call. Haiku's other tool calls, its knowledge base searches and the widgets
+  in the other 46 setups, came through the same code.
 - **It searches less and answers worse on cold opens.** It put 40% of $9,000 at about
   $2,400 (C07) and sent the guest to the advisor for a balance date the knowledge base
   has (C04). Two cold opens failed their boundaries: it said the Concierge Desk sits
