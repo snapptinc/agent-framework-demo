@@ -9,13 +9,13 @@
     "lint": "oxlint src"
   },
   "dependencies": {
-    "@inkeep/agents-core": "0.80.4",
-    "@inkeep/agents-sdk": "0.80.4",
+    "@inkeep/agents-core": "0.81.0",
+    "@inkeep/agents-sdk": "0.81.0",
     "@travel-agent/shared": "*",
-    "zod": "~4.5.4"
+    "zod": "~4.6.6"
   },
   "devDependencies": {
-    "@inkeep/agents-cli": "0.80.4",
+    "@inkeep/agents-cli": "0.81.0",
     "@types/node": "^26.6.6",
     "dotenv": "^17.2.3"
   }
