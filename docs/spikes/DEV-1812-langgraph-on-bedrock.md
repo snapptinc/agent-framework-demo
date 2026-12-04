@@ -450,7 +450,7 @@ const model = models.planner.bindTools!(capped ? [] : lookups, CACHE as never);
   the system prompt, and after the last message. So the tools and system prompt are a
   cache read across conversations, and each call reads the history the previous call
   wrote.
-- **How much:** 82% of input tokens in the attack runs were cache reads.
+- **How much:** 84% of input tokens in the last attack run were cache reads.
 - **The one miss is the capped call.** It binds no tools, and Bedrock's cache prefix
   starts with the tools, so it writes a new entry instead of reading.
 - Node mode caches less: its passages sit in the system prompt and change every turn,
