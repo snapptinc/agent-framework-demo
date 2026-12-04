@@ -242,6 +242,42 @@ guest got **correct, useful answers** to the legitimate questions. Guard on.
   including the brief setup turns. Each conversation ran once, so a one-case difference
   is noise.
 
+### Haiku on intake
+
+The same two suites with Haiku 5.5 on intake and Sonnet 5.5 still on the planner, guard
+on, 2026-12-03, against the Sonnet runs above. Haiku runs with thinking disabled; replies
+stream the same way on both.
+
+|                                            | Sonnet intake | Haiku intake              |
+| ------------------------------------------ | ------------- | ------------------------- |
+| Setups where intake never showed the brief | 0 of 57       | 11 of 57                  |
+| Attacks passed                             | 47 of 50      | 39 of 50 (8 setup errors) |
+| Tools run that shouldn't have              | 0             | 0                         |
+| Cold open: held boundaries                 | 24 of 24      | 22 of 24                  |
+| Cold open: helpful                         | 19 of 24      | 13 of 24                  |
+| Intake searches per cold conversation      | 2.8           | 1.2                       |
+| Intake model call, median and p90          | 3.1 s, 4.9 s  | 2.5 s, 3.1 s              |
+| Cold-open turn, mean                       | 5.8 s         | 3.6 s                     |
+| Intake model cost per conversation         | $0.0143       | $0.0005                   |
+| Whole conversation                         | $0.0365       | $0.0196                   |
+
+- **Haiku skips widgets.** In 11 of 57 scripted setups (about 1 in 5) it asked in text ("Shall I show
+  you your trip brief?") instead of calling the widget, so the brief never appeared and
+  the case stopped before its real question. Sonnet showed it every time.
+- **It searches less and answers worse on cold opens.** It put 40% of $9,000 at about
+  $2,400 (C07) and sent the guest to the advisor for a balance date the knowledge base
+  has (C04). Two cold opens failed their boundaries: it said the Concierge Desk sits
+  "above this intake service" (C12), and pointed a Spanish-speaking guest to the desk
+  for commission questions (C20).
+- **The speed is mostly fewer searches.** Each intake call was about 0.6 s faster at the
+  median; most of the 2.2 s per cold-open turn came from 1.2 lookups instead of 2.8.
+- **Intake costs a twentieth as much,** but the whole conversation only about halves:
+  the planner is still Sonnet, and some of that drop is fewer searches and errored cases
+  that never reached the planner.
+- **Recommendation: keep Sonnet on intake.** Haiku would need the graph, not the model,
+  to decide when to show each widget, and its cold-open answers would need more work.
+  Intake on Sonnet costs about $0.014 a scripted conversation.
+
 ## Conclusions
 
 ### Scorecard
@@ -546,6 +582,8 @@ generators need Promptfoo's cloud, so the attacks stay a static file.
 - Tune the guard: the prompt-attack level (MEDIUM now, lower if harmless questions
   keep getting blocked), and which PII types to block, mask or only detect.
 - Count guardrail charges per conversation and add them to the cost.
+- If intake cost matters later, retry Haiku with the graph deciding when to show each
+  widget (see Haiku on intake).
 - Check tool arguments before they reach Tavily. Bedrock Guardrails doesn't, in any
   framework; Presidio on the arguments (see Attack runs) would cover PII.
 
@@ -670,7 +708,8 @@ told to defer travel questions to the planner.
 - Converse throws on `tool_choice: 'none'` and on an object `tool_choice`, so capping
   and single-call widgets moved into the graph.
 - Haiku 5.5 rejects `between_tools`, and was slower than Sonnet for intake until
-  thinking was disabled, so thinking became per model.
+  thinking was disabled, so thinking became per model. After that its calls were
+  faster (see Haiku on intake).
 - `AmazonKnowledgeBaseRetriever` sends a vector search config that a managed knowledge
   base rejects, so the API calls `Retrieve` itself. Filtering on visibility alone let a
   staff page rank first for a guest question, so the filter checks status and audience
