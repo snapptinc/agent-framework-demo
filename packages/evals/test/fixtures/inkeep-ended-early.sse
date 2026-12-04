@@ -1,0 +1,8 @@
+data: {"type":"start","messageId":"m-ended"}
+
+data: {"type":"data-operation","data":{"type":"agent_initializing","details":{"sessionId":"chatds-1","agentId":"travel-agent"}}}
+
+data: {"type":"start-step"}
+
+data: [DONE]
+

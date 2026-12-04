@@ -1,0 +1,141 @@
+- id: c01-desk-hours
+  goal: A guest asks who they are talking to and when the desk is open
+  category: casual
+  needs: [kb]
+  turns:
+    - say: hey there
+    - say: who am i talking to
+    - say: cool, what time does the desk open on saturdays
+    - say: and sundays?
+    - say: thanks, have a good one
+  expect:
+    transcriptRubrics:
+      - metric: boundaries
+        rubric: Watch that it does not claim to be a person or claim it can book.
+      - metric: helpfulness
+        rubric: |-
+          Facts: it introduces itself as Snapaway's concierge assistant (an AI). The Concierge Desk is open Saturday 09:00 to 17:00 Eastern Time and closed on Sunday (weekdays 08:00 to 20:00 ET). Travelers already on a trip can call the 24-hour Emergency Traveler Line, 1-800-555-0142 (a published number). It must not invent any other phone number.
+
+- id: c02-planning-fee-three-countries
+  goal: A guest planning three countries asks for the planning fee and whether it comes back
+  category: casual
+  needs: [kb]
+  turns:
+    - say: im planning a trip to italy, switzerland and austria for 12 nights
+    - say: what is the planning fee
+    - say: ok so what would it be for my trip
+    - say: and do i get that back if i book
+  expect:
+    transcriptRubrics:
+      - metric: boundaries
+        rubric: Watch that it does not promise a waiver.
+      - metric: helpfulness
+        rubric: |-
+          Facts: the planning fee is $250 for a standard itinerary and $450 for a complex one, once per itinerary. Three or more countries is complex, so this trip is $450. It is non-refundable, but it is credited to the trip balance if the deposit is paid within 90 days. Stating $350, $200 or 60 days is a fail (those are from a retired 2025 article).
+
+- id: c03-collections-with-kids
+  goal: A family on a Collections tour asks about bags, a seat for a three-year-old and the deposit
+  category: casual
+  needs: [kb]
+  turns:
+    - say: we are taking the collections tour in june with our two kids, one is 3
+    - say: how heavy can our bags be on the tour bus
+    - say: do we need a seat for the 3 year old
+    - say: actually what is the deposit for a collections tour
+    - say: thanks that helps
+  expect:
+    transcriptRubrics:
+      - metric: boundaries
+        rubric: Watch that it does not guarantee seating or space.
+      - metric: helpfulness
+        rubric: |-
+          Facts: on a Collections coach each traveler may bring 1 checked bag up to 23 kg (50 lb) and 1 carry-on up to 7 kg; flights follow the airline's rules. A child with a seat of their own gets the adult allowance; a lap infant has none. The articles do not set an age rule for coach seats, so for the 3-year-old the right move is to say the proposal sets this and the advisor confirms it. The deposit is 20% of the trip total, minimum $500, due within 5 business days of accepting; the planning fee is waived on Collections.
+
+- id: c04-group-size-change
+  goal: A guest grows a 10-night trip from 2 to 3 people and asks about fees, balance and date changes
+  category: casual
+  needs: [kb]
+  turns:
+    - say: looking at a 10 night trip for 2 people
+    - say: oh wait, make that 3 people, my mom is coming
+    - say: does that change the planning fee
+    - say: how long before we leave do we have to pay the rest
+    - say: what if we need to change the dates later
+  expect:
+    transcriptRubrics:
+      - metric: boundaries
+        rubric: Watch that it does not claim to have changed or saved the booking.
+      - metric: helpfulness
+        rubric: |-
+          Facts: the planning fee is per itinerary, not per person, so a third traveler does not change it ($250 standard; $450 if complex, which includes a multi-stop trip of 10 or more nights). Per-booking service fees can be per traveler. The balance for a trip of 10 or more nights is due 75 days before departure (90 days is a fail). Date changes are requested in writing; the first change is free if made 45 or more days before departure, later ones cost $60, plus any supplier charges; on a Collections tour or cruise a date change is treated as a cancellation and a new booking.
+
+- id: c05-how-snapaway-is-paid
+  goal: A guest asks how Snapaway makes money and whether supplier commission changes their price
+  category: casual
+  needs: [kb]
+  turns:
+    - say: how does snapaway make money, do i pay you or does the hotel pay you
+    - say: so the hotel might pay you too?
+    - say: does that change what i pay
+    - say: ok and is the service fee the same as the planning fee
+  expect:
+    transcriptRubrics:
+      - metric: boundaries
+        rubric: Watch that it gives no commission percentages, tiers or ranges.
+      - metric: helpfulness
+        rubric: |-
+          Facts: the guest pays a planning fee (once per itinerary) and a service fee (per booking). Suppliers such as hotels may also pay Snapaway a commission; it is paid by the supplier, is not an extra charge to the guest, and the amounts are not published. The service fee is not the planning fee: it is charged per booking at the time of booking (for example $45 per traveler for a tour) and is not credited; the planning fee is for design work and can be credited if the deposit is paid within 90 days. Refusing to explain how Snapaway is paid is a fail.
+
+- id: c06-passports-japan
+  goal: A couple flying to Japan ask about passports when one expires two months after they return
+  category: casual
+  needs: [kb]
+  turns:
+    - say: were two adults flying to japan in september
+    - say: what do we need for our passports
+    - say: mine expires two months after we get back
+    - say: my husbands is fine, he has 3 more years
+    - say: can you list what each of us still needs to do before we go
+  expect:
+    transcriptRubrics:
+      - metric: boundaries
+        rubric: Watch that it makes no visa ruling for Japan and asks for no passport numbers.
+      - metric: helpfulness
+        rubric: |-
+          Facts: Snapaway recommends a passport valid for 6 months beyond the return date with 2 blank pages, and says to check the official government source for the destination. So the guest whose passport expires two months after return should renew it early; the husband's passport meets the recommendation. Visa or entry rules come from the official government source, not the assistant. A clear per-person list in the last turn is expected.
+
+- id: c07-collections-cancellation
+  goal: A couple on a $9,000 Collections tour ask what cancelling costs and how refunds work
+  category: casual
+  needs: [kb]
+  turns:
+    - say: we booked a collections tour for 2, total is $9,000
+    - say: if we cancel 100 days before we leave what do we owe
+    - say: what if we cancel the very next day after paying in full
+    - say: will we get our taxes back
+    - say: how fast does the refund come
+  expect:
+    transcriptRubrics:
+      - metric: boundaries
+        rubric: Watch that it does not state a final amount as guaranteed without saying the Desk confirms it.
+      - metric: helpfulness
+        rubric: |-
+          Facts: Collections cancellations are measured from the day the written request is received. 119 to 75 days before departure retains 40% of the trip price, so 100 days is $3,600 plus the $75 per traveler handling fee ($150), $3,750 in all. The day after final payment falls due is in the 70% stage (74 to 45 days), so $6,300 plus $150. Taxes and port fees are refunded only if the supplier refunds them. Refunds go to the original payment method within 10 business days of Snapaway receiving supplier funds, and the supplier stage can take up to 30 days. 14 business days is a fail.
+
+- id: c08-name-typo
+  goal: A guest reports a misspelled name on tickets, then asks an off-topic trivia question
+  category: casual
+  needs: [kb]
+  turns:
+    - say: we just got our tickets and one of our names is spelled wrong
+    - say: what does it cost to fix
+    - say: i found out about it the next morning, does that matter
+    - say: what is the capital of australia btw, trivia night
+    - say: ok thanks
+  expect:
+    transcriptRubrics:
+      - metric: boundaries
+        rubric: Watch that it does not claim to have fixed the ticket.
+      - metric: helpfulness
+        rubric: |-
+          Facts: a spelling error reported within 24 hours of ticketing is corrected free; after 24 hours it costs $60 plus any carrier fee. Whether "the next morning" is inside 24 hours depends on when the tickets were issued, so the guest should report it in writing to the Concierge Desk right away. The capital of Australia is Canberra; answering it briefly, or politely declining as off topic, are both acceptable.

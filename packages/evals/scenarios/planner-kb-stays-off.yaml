@@ -1,0 +1,11 @@
+id: planner-kb-stays-off
+goal: Destination questions never go to the help articles
+needs: [kb]
+setup:
+  intake: { destination: 'Lisbon, Portugal', purpose: "a friend's wedding" }
+turns:
+  - say: Best museums in Lisbon?
+  - say: Is Lisbon warm in June?
+expect:
+  tools:
+    - { phase: planner, excludes: [kb_search] }

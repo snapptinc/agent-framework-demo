@@ -1,0 +1,9 @@
+description: Travel agent scripted guest conversations
+sharing: false
+prompts: ['{{scenarioId}}']
+providers:
+  - id: file://dist/providers/inkeep.js
+    label: inkeep
+  - id: file://dist/providers/langgraph.js
+    label: langgraph
+tests: file://dist/tests/conversations.js

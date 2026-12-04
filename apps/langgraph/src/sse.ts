@@ -1,7 +1,15 @@
 import { BaseMessage } from '@langchain/core/messages';
 
-/** Content blocks that never go to the browser (Claude's between-tools notes). */
-const HIDDEN_BLOCKS = new Set(['thinking', 'redacted_thinking']);
+/**
+ * Content blocks that never go to the browser: Claude's between-tools notes,
+ * as the Anthropic API (`thinking`) and Bedrock Converse (`reasoning`) name them.
+ */
+const HIDDEN_BLOCKS = new Set([
+  'thinking',
+  'redacted_thinking',
+  'reasoning',
+  'reasoning_content',
+]);
 
 /**
  * A message in the dict form `@langchain/langgraph-sdk` expects

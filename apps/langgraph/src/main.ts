@@ -1,29 +1,18 @@
-import { ChatAnthropic } from '@langchain/anthropic';
-import { IntakeClient, SearchClient } from './apiClient.js';
+import { IntakeClient, KbClient, SearchClient } from './apiClient.js';
 import { createCheckpointer } from './checkpointer.js';
 import { loadConfig } from './config.js';
 import { buildGraph } from './graph.js';
+import { buildRetrievedTextGuard } from './guardrail.js';
+import { buildModels } from './models.js';
 import { buildServer } from './server.js';
 import { flushTelemetry } from './telemetry.js';
 
 const config = loadConfig();
 
-// Sonnet 5.5 thinks by default and rejects {type: 'disabled'}; 'between_tools'
-// is its "off": no thinking before a reply, only short notes between tool calls.
-const model = (name: string) =>
-  new ChatAnthropic({
-    model: name,
-    maxTokens: 4096,
-    thinking: { type: 'between_tools' } as never,
-  });
-
 const checkpointer = await createCheckpointer(config);
 
 const graph = buildGraph({
-  models: {
-    intake: model(config.LANGGRAPH_INTAKE_MODEL),
-    planner: model(config.LANGGRAPH_PLANNING_MODEL),
-  },
+  models: buildModels(config),
   intakeClient: new IntakeClient(
     config.INTAKE_API_URL,
     config.INTAKE_API_TOKEN,
@@ -32,6 +21,11 @@ const graph = buildGraph({
     config.INTAKE_API_URL,
     config.SEARCH_API_TOKEN,
   ),
+  kb: {
+    client: new KbClient(config.INTAKE_API_URL, config.SEARCH_API_TOKEN),
+    mode: config.LANGGRAPH_KB_MODE,
+  },
+  guard: buildRetrievedTextGuard(config),
   checkpointer: checkpointer.saver,
 });
 
@@ -39,6 +33,14 @@ const app = buildServer({ graph, apiToken: config.LANGGRAPH_API_TOKEN });
 if (!config.LANGGRAPH_API_TOKEN)
   app.log.warn('LANGGRAPH_API_TOKEN is not set: the stream route returns 503');
 if (!config.INTAKE_API_TOKEN) app.log.warn('INTAKE_API_TOKEN is not set');
+if (
+  !process.env.AWS_BEARER_TOKEN_BEDROCK &&
+  !process.env.AWS_ACCESS_KEY_ID &&
+  !process.env.AWS_PROFILE
+)
+  app.log.warn(
+    'Bedrock has no credentials: every model call will fail. Run make bedrock-key',
+  );
 
 await app.listen({ host: '0.0.0.0', port: config.PORT });
 

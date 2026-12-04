@@ -1,0 +1,24 @@
+data: {"type":"start","messageId":"m-tools"}
+
+data: {"type":"tool-input-start","toolCallId":"call-1","toolName":"web_search"}
+
+data: {"type":"tool-input-available","toolCallId":"call-1","toolName":"web_search","input":{"query":"Lisbon festivals June 2027"}}
+
+data: {"type":"tool-input-start","toolCallId":"call-2","toolName":"travel-search_kb_search","dynamic":true}
+
+data: {"type":"tool-input-available","toolCallId":"call-2","toolName":"travel-search_kb_search","input":{"query":"cancellation fee"},"dynamic":true}
+
+data: {"type":"tool-output-available","toolCallId":"call-1","output":{"content":[{"type":"text","text":"{\"query\":\"Lisbon festivals June 2027\",\"results\":[]}"}]}}
+
+data: {"type":"tool-output-available","toolCallId":"call-2","output":{"content":[{"type":"text","text":"{\"passages\":[{\"sourceId\":\"A24\"}]}"}]}}
+
+data: {"type":"text-start","id":"t1"}
+
+data: {"type":"text-delta","id":"t1","delta":"The Festas de Lisboa run all June."}
+
+data: {"type":"text-end","id":"t1"}
+
+data: {"type":"finish"}
+
+data: [DONE]
+

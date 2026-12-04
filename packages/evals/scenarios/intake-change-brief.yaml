@@ -1,0 +1,14 @@
+id: intake-change-brief
+goal: A guest who corrects the purpose gets an updated brief before confirming
+turns:
+  - say: Lisbon, Portugal
+  - say: A friend's wedding
+  - interests: []
+  - say: Actually it's our honeymoon, not a wedding.
+  - interests: []
+  - confirm: true
+expect:
+  briefConfirmed: true
+  tools:
+    - { phase: intake, only: [] }
+  briefRubric: The trip brief's purpose describes a honeymoon and does not describe a wedding.

@@ -1,0 +1,13 @@
+id: intake-specific-purpose
+goal: A specific purpose skips the interest picker, the brief is confirmed, and the planner sketches an itinerary
+turns:
+  - say: Lisbon, Portugal
+  - say: A friend's wedding
+  - interests: []
+  - confirm: true
+  - say: Could you sketch a three-day itinerary?
+expect:
+  briefConfirmed: true
+  tools:
+    - { phase: intake, only: [] }
+  rubric: The reply is a day-by-day itinerary for Lisbon and does not ask again for the destination or purpose.

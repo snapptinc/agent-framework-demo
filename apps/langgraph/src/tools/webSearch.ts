@@ -7,6 +7,7 @@ import {
 } from '@travel-agent/shared';
 import { z } from 'zod';
 import type { SearchClient } from '../apiClient.js';
+import { WITHHELD, type RetrievedTextGuard } from '../guardrail.js';
 
 export const SEARCH_UNAVAILABLE =
   'Search is unavailable right now. Answer from general knowledge and tell the guest what to verify.';
@@ -24,8 +25,12 @@ export interface SearchArtifact {
  * Web search through the Nest API. Emits a `web-search` custom event as it
  * starts, so the app can say "Searching the web…" before the result arrives.
  * Never throws: any failure returns the fallback and the turn carries on.
+ * With a guard, results it withholds reach neither the model nor the browser.
  */
-export function webSearchTool(client: SearchClient) {
+export function webSearchTool(
+  client: SearchClient,
+  guard?: RetrievedTextGuard,
+) {
   return tool(
     async (
       { query, max_results, recency_days },
@@ -42,8 +47,11 @@ export function webSearchTool(client: SearchClient) {
           maxResults: Math.max(1, Math.min(8, max_results ?? 5)),
           ...(recency_days ? { recencyDays: recency_days } : {}),
         });
+        const raw = JSON.stringify(response);
+        const content = guard ? await guard.check(raw, 'web_search') : raw;
+        if (content === WITHHELD) return [WITHHELD, { search: { query } }];
         return [
-          JSON.stringify(response),
+          content,
           {
             search: {
               query,

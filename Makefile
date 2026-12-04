@@ -3,7 +3,7 @@ TILT_FNOX_PROFILE ?= workload-dev
 export TILT_FNOX_PROFILE
 CONFIG := AWS_PROFILE=$(TILT_FNOX_PROFILE) scripts/localdev-config.sh
 
-.PHONY: sso config-create config-update config-show config-delete test-scripts env switch wipe
+.PHONY: sso config-create config-update config-show config-delete test-scripts env switch wipe bedrock-key bedrock-role bedrock-delete
 
 sso:
 	@aws sts get-caller-identity --profile $(TILT_FNOX_PROFILE) >/dev/null 2>&1 || { \
@@ -21,6 +21,14 @@ config-delete: sso
 
 test-scripts:
 	bash scripts/localdev-config.test.sh
+
+# Pod credentials for LangGraph on Bedrock and the KB endpoint (deploy/helm/travel-agent/values-dev.yaml).
+bedrock-key: sso
+	@AWS_PROFILE=$(TILT_FNOX_PROFILE) TILT_NAMESPACE=$(TILT_NAMESPACE) scripts/bedrock-credentials.sh key
+bedrock-role: sso
+	@AWS_PROFILE=$(TILT_FNOX_PROFILE) TILT_NAMESPACE=$(TILT_NAMESPACE) scripts/bedrock-credentials.sh role
+bedrock-delete:
+	@AWS_PROFILE=$(TILT_FNOX_PROFILE) TILT_NAMESPACE=$(TILT_NAMESPACE) scripts/bedrock-credentials.sh delete
 
 env: sso
 	@mkdir -p .tilt && { [ -f .tilt/inkeep-dev.env ] || (umask 077 && scripts/inkeep-secrets.sh generate > .tilt/inkeep-dev.env.tmp && mv .tilt/inkeep-dev.env.tmp .tilt/inkeep-dev.env); }

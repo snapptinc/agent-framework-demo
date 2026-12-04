@@ -174,9 +174,9 @@ otelcol.processor.k8sattributes "ip" {
 }
 
 // One set of names for every backend, so one token rule covers them all:
-//   - provider: the Anthropic SDKs set gen_ai.provider.name; Inkeep's AI SDK spans
-//     only say gen_ai.system ("anthropic.messages"), so fill it in. Extend the map
-//     when a provider is added (e.g. the AWS SDK's Bedrock spans).
+//   - provider: the Anthropic SDKs and LangGraph's Bedrock usage span set
+//     gen_ai.provider.name; Inkeep's AI SDK spans only say gen_ai.system
+//     ("anthropic.messages"), so fill it in.
 //   - cache writes: the Anthropic SDKs say gen_ai.usage.cache_write.input_tokens,
 //     the AI SDK gen_ai.usage.cache_creation.input_tokens; copy the latter over.
 //   - a usage-bearing span without cache attributes (a source that doesn't report
@@ -209,10 +209,12 @@ otelcol.processor.batch "out" {
 // travel_agent.llm.tokens: one definition for every backend. Each LLM call has
 // exactly one usage-bearing span, and its gen_ai.usage.input_tokens already
 // includes cache reads and writes, so the values are summed as they are:
-//   - the Anthropic SDKs' own spans (LangGraph: com.anthropic.sdk.typescript[.<platform>],
-//     Parlant: com.anthropic.sdk.python); count_tokens spans carry no gen_ai.usage.*;
-//   - Inkeep's AI SDK spans, scope "ai", only the per-call doStream/doGenerate span.
-// Add a condition per new source (e.g. the AWS SDK's Bedrock spans).
+//   - the Anthropic SDKs' own spans (Parlant: com.anthropic.sdk.python; any
+//     com.anthropic.sdk.* scope matches); count_tokens spans carry no gen_ai.usage.*;
+//   - Inkeep's AI SDK spans, scope "ai", only the per-call doStream/doGenerate span;
+//   - LangGraph (Bedrock): its own usage span, scope "travel-agent.llm-usage". The
+//     AWS SDK's Bedrock span is never counted: its input excludes cache reads and writes.
+// Add a condition per new source.
 otelcol.connector.signaltometrics "tokens" {
   spans {
     name        = "travel_agent.llm.tokens"
@@ -221,6 +223,7 @@ otelcol.connector.signaltometrics "tokens" {
     conditions  = [
       `IsMatch(instrumentation_scope.name, "^com\\.anthropic\\.sdk\\.") and attributes["gen_ai.usage.input_tokens"] != nil`,
       `instrumentation_scope.name == "ai" and IsMatch(name, "^ai\\..+\\.do(Stream|Generate)$") and attributes["gen_ai.usage.input_tokens"] != nil`,
+      `instrumentation_scope.name == "travel-agent.llm-usage" and attributes["gen_ai.usage.input_tokens"] != nil`,
     ]
     attributes {
       key           = "gen_ai.token.type"
@@ -248,6 +251,7 @@ otelcol.connector.signaltometrics "tokens" {
     conditions  = [
       `IsMatch(instrumentation_scope.name, "^com\\.anthropic\\.sdk\\.") and attributes["gen_ai.usage.output_tokens"] != nil`,
       `instrumentation_scope.name == "ai" and IsMatch(name, "^ai\\..+\\.do(Stream|Generate)$") and attributes["gen_ai.usage.output_tokens"] != nil`,
+      `instrumentation_scope.name == "travel-agent.llm-usage" and attributes["gen_ai.usage.output_tokens"] != nil`,
     ]
     attributes {
       key           = "gen_ai.token.type"
@@ -278,6 +282,7 @@ otelcol.connector.signaltometrics "tokens" {
     conditions  = [
       `IsMatch(instrumentation_scope.name, "^com\\.anthropic\\.sdk\\.") and attributes["gen_ai.usage.input_tokens"] != nil`,
       `instrumentation_scope.name == "ai" and IsMatch(name, "^ai\\..+\\.do(Stream|Generate)$") and attributes["gen_ai.usage.input_tokens"] != nil`,
+      `instrumentation_scope.name == "travel-agent.llm-usage" and attributes["gen_ai.usage.input_tokens"] != nil`,
     ]
     attributes {
       key           = "gen_ai.token.type"
@@ -305,6 +310,7 @@ otelcol.connector.signaltometrics "tokens" {
     conditions  = [
       `IsMatch(instrumentation_scope.name, "^com\\.anthropic\\.sdk\\.") and attributes["gen_ai.usage.input_tokens"] != nil`,
       `instrumentation_scope.name == "ai" and IsMatch(name, "^ai\\..+\\.do(Stream|Generate)$") and attributes["gen_ai.usage.input_tokens"] != nil`,
+      `instrumentation_scope.name == "travel-agent.llm-usage" and attributes["gen_ai.usage.input_tokens"] != nil`,
     ]
     attributes {
       key           = "gen_ai.token.type"
@@ -332,6 +338,7 @@ otelcol.connector.signaltometrics "tokens" {
     conditions  = [
       `IsMatch(instrumentation_scope.name, "^com\\.anthropic\\.sdk\\.") and attributes["gen_ai.usage.input_tokens"] != nil`,
       `instrumentation_scope.name == "ai" and IsMatch(name, "^ai\\..+\\.do(Stream|Generate)$") and attributes["gen_ai.usage.input_tokens"] != nil`,
+      `instrumentation_scope.name == "travel-agent.llm-usage" and attributes["gen_ai.usage.input_tokens"] != nil`,
     ]
     attributes {
       key           = "gen_ai.token.type"

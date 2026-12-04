@@ -23,6 +23,14 @@ api:
   #   SEARCH_CACHE_TTL_SECONDS  default 900. Limits are best-effort, per pod, and reset on
   #                             restart: the hard cost ceiling is the Tavily plan.
   env: {}
+  # Retrieval from the travel knowledge base (POST /api/kb/retrieve), off without an id.
+  # Retrieve needs role credentials (a Bedrock API key can't sign it): credentialsSecret
+  # names a Secret with AWS_ACCESS_KEY_ID, AWS_SECRET_ACCESS_KEY and AWS_SESSION_TOKEN
+  # (scripts/bedrock-credentials.sh writes one in dev). Without it the default chain applies.
+  kb:
+    knowledgeBaseId: ''
+    region: us-west-2
+    credentialsSecret: ''
   securityContext:
     runAsNonRoot: true
     runAsUser: 1000 # "node" in the official node image
@@ -316,17 +324,40 @@ langgraph:
   healthPath: /healthz
   service:
     port: 8900
-  models:
-    intake: claude-sonnet-5-5
-    planning: claude-sonnet-5-5
+  # Help articles: tool (a kb_search tool for intake and the planner), node (retrieved
+  # before each planner run) or off. tool answers best; node and off are for
+  # comparisons. Anything but off needs api.kb.knowledgeBaseId.
+  kbMode: tool
+  # A Bedrock guardrail on both models and on retrieved web and KB text. Off by
+  # default; version is a published version number, not DRAFT.
+  guardrail:
+    enabled: false
+    id: ''
+    version: ''
+  # Bedrock access. ANTHROPIC_API_KEY is always blanked in the pod. credentialsSecret
+  # names a Secret holding either LANGGRAPH_BEDROCK_API_KEY (a short-term Bedrock API
+  # key) or AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY / AWS_SESSION_TOKEN; without
+  # it the default AWS credential chain applies.
+  bedrock:
+    region: us-west-2
+    # Inference profile ids. Not `langgraph.models`: the workspace Tiltfile sets that
+    # from shared SSM values that hold Anthropic API ids.
+    models:
+      intake: us.anthropic.claude-sonnet-5-5
+      planning: us.anthropic.claude-sonnet-5-5
+    credentialsSecret: ''
+  # Dev proof that the pod can't reach the Anthropic API: blocks egress to these
+  # ranges and allows everything else. Needs a CNI that enforces NetworkPolicy.
+  egressPolicy:
+    enabled: false
+    blockedCidrs: ['160.79.104.0/23']
   env: {}
   # Secret (created outside the chart) whose keys are added to the service's env. It needs:
-  #   ANTHROPIC_API_KEY    Claude models
   #   INTAKE_API_TOKEN     the same token the API expects (see inkeep.existingSecret)
   #   SEARCH_API_TOKEN     the same search token the API expects (optional; the tool falls back without it)
   #   LANGGRAPH_API_TOKEN  the token the API sends (also in the API's secret)
   # kubectl -n travel-agent create secret generic travel-agent-langgraph \
-  #   --from-literal=ANTHROPIC_API_KEY=... --from-literal=INTAKE_API_TOKEN=... \
+  #   --from-literal=INTAKE_API_TOKEN=... \
   #   --from-literal=SEARCH_API_TOKEN=... --from-literal=LANGGRAPH_API_TOKEN=...
   existingSecret: ''
   # Checkpoints in the "langgraph" database of travel-agent-db (needs postgres.enabled).

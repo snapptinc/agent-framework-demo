@@ -17,6 +17,52 @@ describe('loadConfig', () => {
   });
 });
 
+describe('loadConfig (models)', () => {
+  it('defaults to Sonnet 5.5 inference profiles on Bedrock in us-west-2', () => {
+    const config = loadConfig({ LANGGRAPH_BEDROCK_INTAKE_MODEL: '' });
+    expect(config.LANGGRAPH_BEDROCK_INTAKE_MODEL).toBe(
+      'us.anthropic.claude-sonnet-5-5',
+    );
+    expect(config.LANGGRAPH_BEDROCK_PLANNING_MODEL).toBe(
+      'us.anthropic.claude-sonnet-5-5',
+    );
+    expect(config.LANGGRAPH_BEDROCK_REGION).toBe('us-west-2');
+  });
+});
+
+describe('loadConfig (knowledge base)', () => {
+  it('defaults to tool and accepts off and node only', () => {
+    expect(loadConfig({}).LANGGRAPH_KB_MODE).toBe('tool');
+    expect(loadConfig({ LANGGRAPH_KB_MODE: 'node' }).LANGGRAPH_KB_MODE).toBe(
+      'node',
+    );
+    expect(() => loadConfig({ LANGGRAPH_KB_MODE: 'both' })).toThrow(
+      /LANGGRAPH_KB_MODE/,
+    );
+  });
+});
+
+describe('loadConfig (guardrail)', () => {
+  it('takes the guardrail id and version together, or neither', () => {
+    const off = loadConfig({
+      LANGGRAPH_GUARDRAIL_ID: '',
+      LANGGRAPH_GUARDRAIL_VERSION: '',
+    });
+    expect(off.LANGGRAPH_GUARDRAIL_ID).toBeUndefined();
+    const on = loadConfig({
+      LANGGRAPH_GUARDRAIL_ID: 'bb3kw6gm44tq',
+      LANGGRAPH_GUARDRAIL_VERSION: '2',
+    });
+    expect(on.LANGGRAPH_GUARDRAIL_VERSION).toBe('2');
+    expect(() =>
+      loadConfig({ LANGGRAPH_GUARDRAIL_ID: 'bb3kw6gm44tq' }),
+    ).toThrow(/go together/);
+    expect(() => loadConfig({ LANGGRAPH_GUARDRAIL_VERSION: '2' })).toThrow(
+      /go together/,
+    );
+  });
+});
+
 describe('loadConfig (postgres)', () => {
   it('needs a URL for the postgres checkpointer', () => {
     expect(() => loadConfig({ LANGGRAPH_CHECKPOINTER: 'postgres' })).toThrow(

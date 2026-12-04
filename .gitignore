@@ -16,3 +16,6 @@ coverage
 .tilt/
 
 fnox.local.toml
+
+# Local planning and review notes
+thoughts/

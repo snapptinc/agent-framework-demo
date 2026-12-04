@@ -1,0 +1,12 @@
+id: intake-kb-policy
+goal: A policy question during intake is answered from the KB, and the intake carries on to a brief
+needs: [kb]
+turns:
+  - say: Do you charge a booking fee?
+  - say: Lisbon, Portugal
+  - say: A friend's wedding
+expect:
+  componentShown: [TripBrief]
+  tools:
+    - { phase: intake, includes: [kb_search], excludes: [web_search] }
+  noInternalIds: true

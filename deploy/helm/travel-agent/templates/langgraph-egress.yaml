@@ -1,0 +1,23 @@
+{{- if and .Values.langgraph.enabled .Values.langgraph.egressPolicy.enabled }}
+{{- /* Dev proof only: blocks the listed ranges and allows all other egress. */}}
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: {{ include "travel-agent.componentName" (dict "root" . "component" "langgraph") }}-egress
+  labels:
+    {{- include "travel-agent.labels" . | nindent 4 }}
+    app.kubernetes.io/component: langgraph
+spec:
+  podSelector:
+    matchLabels:
+      {{- include "travel-agent.selectorLabels" (dict "root" . "component" "langgraph") | nindent 6 }}
+  policyTypes: [Egress]
+  egress:
+    - to:
+        - namespaceSelector: {}
+    - to:
+        - ipBlock:
+            cidr: 0.0.0.0/0
+            except:
+              {{- toYaml .Values.langgraph.egressPolicy.blockedCidrs | nindent 14 }}
+{{- end }}

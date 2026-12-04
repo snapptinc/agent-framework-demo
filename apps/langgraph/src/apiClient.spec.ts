@@ -1,4 +1,4 @@
-import { IntakeClient, SearchClient } from './apiClient.js';
+import { IntakeClient, KbClient, SearchClient } from './apiClient.js';
 
 const context = {
   address: 'Dr Lima',
@@ -58,7 +58,11 @@ describe('IntakeClient', () => {
 describe('SearchClient', () => {
   it('sends the search token and names itself in x-search-client', async () => {
     const fetchFn = vi.fn(async () =>
-      Response.json({ query: 'q', searchedAt: '2027-06-01T00:00:00Z', results: [] }),
+      Response.json({
+        query: 'q',
+        searchedAt: '2027-06-01T00:00:00Z',
+        results: [],
+      }),
     );
     const client = new SearchClient(
       'http://api:3000',
@@ -72,5 +76,39 @@ describe('SearchClient', () => {
       authorization: 'Bearer search-token',
       'x-search-client': 'langgraph',
     });
+  });
+});
+
+describe('KbClient', () => {
+  const passages = [{ documentId: 'A06', title: 'Planning fee', text: '$250' }];
+  const client = (fetchFn: unknown, token = 'search-token') =>
+    new KbClient('http://api:3000', token, fetchFn as typeof fetch);
+
+  it('posts the clipped query with the search token and parses the passages', async () => {
+    const fetchFn = vi.fn(async () => Response.json({ passages }));
+    const res = await client(fetchFn).retrieve({
+      query: ` ${'a'.repeat(600)} `,
+      maxResults: 4,
+    });
+    expect(res.passages).toEqual(passages);
+    const [url, init] = fetchFn.mock.calls[0] as unknown as [URL, RequestInit];
+    expect(String(url)).toBe('http://api:3000/api/kb/retrieve');
+    expect(init.headers).toMatchObject({
+      authorization: 'Bearer search-token',
+    });
+    expect(JSON.parse(init.body as string)).toEqual({
+      query: 'a'.repeat(500),
+      maxResults: 4,
+    });
+  });
+
+  it('throws on a non-2xx answer and without a token', async () => {
+    const fetchFn = vi.fn(async () => new Response('', { status: 503 }));
+    await expect(
+      client(fetchFn).retrieve({ query: 'fee', maxResults: 4 }),
+    ).rejects.toThrow('503');
+    await expect(
+      client(fetchFn, '').retrieve({ query: 'fee', maxResults: 4 }),
+    ).rejects.toThrow('SEARCH_API_TOKEN');
   });
 });

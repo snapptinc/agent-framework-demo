@@ -297,6 +297,27 @@ describe('messageDict', () => {
   });
 });
 
+describe('messageDict on Bedrock', () => {
+  it('drops reasoning blocks from a full message and from a streamed chunk', () => {
+    const blocks = [
+      { type: 'reasoning', reasoning: 'secret' },
+      {
+        type: 'reasoning_content',
+        reasoningText: { text: 'secret', signature: 's' },
+      },
+      { type: 'text', text: 'Hello' },
+    ];
+    for (const message of [
+      new AIMessage({ id: 'm1', content: blocks as never }),
+      new AIMessageChunk({ id: 'm1', content: blocks as never }),
+    ]) {
+      const dict = messageDict(message);
+      expect(dict.content).toEqual([{ type: 'text', text: 'Hello' }]);
+      expect(JSON.stringify(dict)).not.toContain('secret');
+    }
+  });
+});
+
 describe('the run lock with a run slow to stop', () => {
   /** A graph whose runs ignore abort until released, like a stuck model call. */
   function stubbornGraph() {

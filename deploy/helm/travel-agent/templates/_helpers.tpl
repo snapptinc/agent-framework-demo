@@ -40,7 +40,8 @@ Deployment shared by every component.
 Expects (dict "root" $ "component" "api" "values" .Values.api "env" (dict ...)),
 plus an optional "envFromSecret" naming a Secret whose keys all become env vars,
 optional "volumes" / "volumeMounts" lists, an optional "secretEnv" list of
-(dict "name" "ENV_VAR" "secret" "secret-name" "key" "key"), and an optional "strategy" (the
+(dict "name" "ENV_VAR" "secret" "secret-name" "key" "key"), each with an optional
+"optional" true (the pod starts without that Secret or key), and an optional "strategy" (the
 Deployment's rollout strategy, e.g. Recreate for a ReadWriteOnce volume), and an optional
 "initContainers" list (rendered as given).
 .values.podSecurityContext, if set, becomes the pod's securityContext.
@@ -123,6 +124,9 @@ spec:
                 secretKeyRef:
                   name: {{ .secret }}
                   key: {{ .key }}
+                  {{- if .optional }}
+                  optional: true
+                  {{- end }}
             {{- end }}
             {{- range $name, $value := $env }}
             - name: {{ $name }}
@@ -203,7 +207,7 @@ OpenTelemetry env for one service, set into the given $env dict when
 otel.enabled. Values-level `<component>.env` entries are merged later in
 travel-agent.deployment and win.
 Usage: {{- $_ := include "travel-agent.otelEnv" (dict "root" . "env" $env "service" "travel-agent-api" "runtime" "node") -}}
-Add "anthropic" true for services that call Anthropic through its SDK (langgraph, parlant).
+Add "anthropic" true for services that call Anthropic through its SDK (parlant).
 */}}
 {{- define "travel-agent.otelEnv" -}}
 {{- $o := .root.Values.otel -}}
