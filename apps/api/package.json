@@ -48,7 +48,7 @@
     "drizzle-kit": "^0.31.11",
     "oxlint-tsgolint": "^7.0.2001",
     "source-map-support": "^0.5.21",
-    "vite": "^8.3.5",
+    "vite": "^8.4.4",
     "vitest": "^4.1.2"
   }
 }
