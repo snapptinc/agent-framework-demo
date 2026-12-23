@@ -22,7 +22,7 @@
     "@fastify/otel": "^1.0.2",
     "@modelcontextprotocol/sdk": "1.32.2",
     "@nestjs/common": "^12.3.2",
-    "@nestjs/config": "^12.0.1",
+    "@nestjs/config": "^12.1.2",
     "@nestjs/core": "^12.3.2",
     "@nestjs/platform-fastify": "^12.3.2",
     "@nestjs/terminus": "^12.1.0",
