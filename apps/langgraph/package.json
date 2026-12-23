@@ -27,7 +27,7 @@
     "@travel-agent/shared": "*",
     "fastify": "^5.12.8",
     "pg": "^8.23.1",
-    "zod": "~4.5.4"
+    "zod": "~4.6.6"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.3.16",
